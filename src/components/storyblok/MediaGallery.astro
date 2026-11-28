@@ -80,7 +80,7 @@ const items = images.map((img: any, i: number) => {
 <style>
   .gallery { padding-bottom: var(--stack); }
   .gallery__head { display: grid; gap: 14px; margin-bottom: 40px; padding-top: 28px; border-top: 1px solid var(--on-background); }
-  .gallery__desc { color: var(--on-surface-variant); max-width: 56ch; }
+  .gallery__desc { color: var(--on-surface-variant); max-width: calc(56 * .61em); }
   .gallery__grid { list-style: none; display: grid; gap: 40px 24px; }
   .gallery__item :global(img) { width: 100%; height: auto; background: var(--placeholder); }
   .gallery__link { display: block; overflow: hidden; }

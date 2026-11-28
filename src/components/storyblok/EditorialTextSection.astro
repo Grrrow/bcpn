@@ -67,11 +67,11 @@ const style = `--pt:${space[blok.spacing_top || 'large']};--pb:${space[blok.spac
   .statement__media :global(img) { width: 100%; height: auto; background: var(--placeholder); }
   .statement__media figcaption { margin-top: 10px; font-size: .85rem; color: var(--on-surface-variant); }
   .statement__list { list-style: none; border-top: 1px solid var(--on-background); display: grid; column-gap: 40px; }
-  .statement__foot { margin-top: 22px; max-width: 52ch; font: italic 400 clamp(1.1rem, .6vw + 1rem, 1.35rem)/1.4 var(--serif); color: var(--secondary); }
+  .statement__foot { margin-top: 22px; max-width: calc(52 * .62em); font: italic 400 clamp(1.1rem, .6vw + 1rem, 1.35rem)/1.4 var(--serif); color: var(--secondary); }
   @media (min-width: 640px) { .statement__list { grid-template-columns: 1fr 1fr; } }
   .statement__text :global(p) {
     font: 400 clamp(1.6rem, 2.6vw + .8rem, 3.1rem)/1.25 var(--serif);
-    max-width: 24ch; letter-spacing: -.01em;
+    max-width: calc(24 * .62em); letter-spacing: -.01em;
   }
   .statement__text :global(em), .statement__text :global(i) { color: var(--primary); }
   @media (min-width: 1100px) {

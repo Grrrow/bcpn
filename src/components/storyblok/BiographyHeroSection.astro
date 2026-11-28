@@ -33,9 +33,9 @@ const bw = (blok.image_treatment || 'default') === 'black_white';
 <style>
   .bio-hero { padding: calc(var(--header-h) + 32px) 0 var(--stack); }
   .bio-hero__grid { display: grid; gap: 36px; }
-  .bio-hero__title { font: 400 clamp(2.8rem, 6vw + 1rem, 7rem)/.92 var(--serif); letter-spacing: -.035em; max-width: 12ch; }
+  .bio-hero__title { font: 400 clamp(2.8rem, 6vw + 1rem, 7rem)/.92 var(--serif); letter-spacing: -.035em; max-width: calc(12 * .62em); }
   .bio-hero__lead { margin-top: 18px; }
-  .bio-hero__intro { margin-top: 22px; max-width: 46ch; color: var(--on-surface-variant); font-size: 1.125rem; }
+  .bio-hero__intro { margin-top: 22px; max-width: calc(46 * .61em); color: var(--on-surface-variant); font-size: 1.125rem; }
   .bio-hero__media { background: var(--placeholder); }
   .bio-hero__media :global(img) { width: 100%; height: auto; }
   .bio-hero__media.is-bw :global(img) { filter: grayscale(1); }

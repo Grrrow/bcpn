@@ -61,6 +61,6 @@ const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) =>
   .agenda__season + .agenda__season { margin-top: 48px; }
   .agenda__season-title { font: italic 400 clamp(1.35rem, .8vw + 1.1rem, 1.7rem)/1.2 var(--serif); color: var(--secondary); margin: 20px 0 12px; }
   .agenda-empty { display: grid; gap: 28px; justify-items: start; padding: 32px 0 8px; border-top: 1px solid var(--on-background); }
-  .agenda-empty__text { font: 400 clamp(1.7rem, 2.4vw + .9rem, 3rem)/1.15 var(--serif); letter-spacing: -.01em; max-width: 26ch; }
+  .agenda-empty__text { font: 400 clamp(1.7rem, 2.4vw + .9rem, 3rem)/1.15 var(--serif); letter-spacing: -.01em; max-width: calc(26 * .62em); }
   @media (min-width: 1100px) { .agenda-empty { grid-template-columns: 1fr auto; align-items: end; gap: 48px; } }
 </style>

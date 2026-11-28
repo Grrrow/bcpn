@@ -35,7 +35,7 @@ const videos = blok.videos || [];
 <style>
   .videos { padding-bottom: var(--stack); }
   .videos__head { display: grid; gap: 14px; margin-bottom: 40px; padding-top: 28px; border-top: 1px solid var(--on-background); }
-  .videos__head p { max-width: 56ch; color: var(--on-surface-variant); }
+  .videos__head p { max-width: calc(56 * .61em); color: var(--on-surface-variant); }
   .videos__grid { display: grid; gap: 56px 32px; }
   @media (min-width: 768px) {
     .videos__grid { grid-template-columns: 1fr 1fr; }

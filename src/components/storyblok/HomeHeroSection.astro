@@ -91,7 +91,7 @@ const ar = dims ? +(dims.width / dims.height).toFixed(4) : 2 / 3;
   .hero__name span + span { padding-left: .3em; }
   .hero__sub { display: grid; gap: 18px; margin: 28px var(--mx) 56px; }
   .hero__role { font: italic 400 clamp(1.3rem, 1.4vw + .9rem, 2rem)/1.2 var(--serif); color: var(--secondary); }
-  .hero__desc { max-width: 36ch; color: var(--on-surface-variant); }
+  .hero__desc { max-width: calc(36 * .61em); color: var(--on-surface-variant); }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 20px; }
 
   @media (min-width: 768px) {

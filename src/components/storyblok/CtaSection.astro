@@ -34,7 +34,7 @@ const secondary = resolve(blok.secondary_link);
   .cta--mist { background: var(--surface-container-low); border-top: 0; }
   .cta--night { border-top: 0; }
   .cta__grid { display: grid; gap: 24px; }
-  .cta__desc { max-width: 46ch; color: var(--on-surface-variant); }
+  .cta__desc { max-width: calc(46 * .61em); color: var(--on-surface-variant); }
   .cta--night .cta__desc { color: var(--inverse-on-surface); }
   .cta__actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 22px; }
   @media (min-width: 1100px) { .cta__grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: end; } }

@@ -57,7 +57,7 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   .itext--frame-oval .itext__media :global(img) { height: 100%; }
   .itext__title { font: 400 clamp(2.4rem, 4vw + 1rem, 4.8rem)/.98 var(--serif); letter-spacing: -.025em; }
   .itext__lead { margin: 14px 0 22px; }
-  .itext__text { max-width: 50ch; }
+  .itext__text { max-width: calc(50 * .61em); }
   .itext__cta { margin-top: 22px; }
   @media (min-width: 1100px) {
     .itext__grid { grid-template-columns: 5fr 7fr; gap: 96px; }
