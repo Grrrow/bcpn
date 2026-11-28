@@ -69,24 +69,27 @@ const withAnalytics = Boolean(process.env.VERCEL);
       <slot />
     </main>
     <Footer locale={locale} currentPath={currentPath} globalConfig={globalConfig} alternates={alternates} />
-    {/* Revelado al entrar en pantalla (<1 KB, sin bloquear): solo elementos bajo el pliegue al cargar */}
+    {/* Fotos: fundido corto solo si aún no habían cargado. Filas: entrada escalonada bajo el pliegue (<1 KB) */}
     <script is:inline>
       (function () {
+        document.querySelectorAll('img.ph-fade').forEach(function (img) {
+          if (img.complete && img.naturalWidth) return;
+          img.classList.add('ph-pending');
+          var t0 = performance.now();
+          // Si llega casi al instante (caché), aparece sin fundido
+          var show = function () { if (performance.now() - t0 < 100) img.style.transition = 'none'; img.classList.remove('ph-pending'); };
+          img.addEventListener('load', show, { once: true });
+          img.addEventListener('error', show, { once: true });
+        });
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var H = innerHeight, io = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) { (e.target.rvEl || e.target).classList.add('is-in'); io.unobserve(e.target); } });
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
         }, { rootMargin: '0px 0px -8% 0px' });
-        [['photo', '.statement__media img,.itext__media img,.wide__frame img,.gallery__item img,.eimage img,.video__thumb'],
-         ['row', '.rule-list>li,.statement__list>li,.wgroup__list>li,.videos__grid>*,.milestones li']].forEach(function (g) {
-          document.querySelectorAll(g[1]).forEach(function (el) {
-            if (el.getBoundingClientRect().top < H) return;
-            el.classList.add('rv-' + g[0]);
-            if (g[0] === 'row') el.style.setProperty('--i', Array.prototype.indexOf.call(el.parentNode.children, el) % 5);
-            // Las fotos se observan por su contenedor: la máscara inicial (clip-path) las haría "invisibles" para el observer
-            var t = g[0] === 'photo' ? el.parentElement : el;
-            t.rvEl = el;
-            io.observe(t);
-          });
+        document.querySelectorAll('.rule-list>li,.statement__list>li,.wgroup__list>li,.videos__grid>*,.milestones li').forEach(function (el) {
+          if (el.getBoundingClientRect().top < H) return;
+          el.classList.add('rv-row');
+          el.style.setProperty('--i', Array.prototype.indexOf.call(el.parentNode.children, el) % 5);
+          io.observe(el);
         });
       })();
     </script>

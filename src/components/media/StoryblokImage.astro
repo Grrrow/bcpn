@@ -5,7 +5,7 @@
  * - `ratio` (ancho/alto) recorta en el servidor respetando el punto focal del asset.
  * - width/height reales en el <img> para evitar CLS.
  */
-import { buildPicture } from '../../utils/storyblok-picture';
+import { buildPicture, blurPlaceholder } from '../../utils/storyblok-picture';
 
 export interface Props {
   image?: any;
@@ -59,6 +59,8 @@ const parseRatio = (r: any) => {
 // URLs del Image Service (resize exacto, AVIF + WebP, calidad, focal y mismo origen): src/utils/storyblok-picture.ts
 const pic = buildPicture(src || image, { widths, ratio: parseRatio(ratioProp ?? aspectRatio), quality, isLcp });
 if (!pic) return null;
+// Fondo borroso mientras carga la foto (nunca en la imagen LCP ni en el hero)
+const ph = !isLcp && !decorative ? await blurPlaceholder(src || image, parseRatio(ratioProp ?? aspectRatio)) : '';
 
 const sizesAttr =
   typeof sizes === 'string'
@@ -70,7 +72,10 @@ const sizesAttr =
 const { width, height } = pic;
 const finalAlt = decorative ? '' : (alt ?? (typeof image === 'object' ? image?.alt : '') ?? '');
 ---
-<picture class={className ? `${className}__picture` : undefined}>
+<picture
+  class:list={[className ? `${className}__picture` : undefined, { 'sb-ph': ph }]}
+  style={ph ? `background-image:url(${ph})` : undefined}
+>
   <source type="image/avif" srcset={pic.avifSrcset} sizes={sizesAttr} />
   <img
     src={pic.src}
@@ -82,7 +87,7 @@ const finalAlt = decorative ? '' : (alt ?? (typeof image === 'object' ? image?.a
     loading={isLcp ? 'eager' : loading || 'lazy'}
     decoding={isLcp ? 'auto' : 'async'}
     fetchpriority={isLcp ? 'high' : fetchpriority}
-    class={className}
+    class:list={[className, { 'ph-fade': ph }]}
     style={style}
     {...rest}
   />

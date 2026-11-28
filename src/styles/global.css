@@ -269,9 +269,10 @@ ul[role='list'], ol[role='list'] { list-style: none; }
 /* ------------------------------------------------------------------
  * Animaciones (paquete 1-4; la 5, el eje óptico del nombre, está en HomeHeroSection).
  * - Todo dentro de prefers-reduced-motion: no-preference.
- * - Revelado de fotos y filas escalonadas: por tiempo, al entrar en pantalla. Las clases
- *   .rv-photo / .rv-row las pone un script inline de <1 KB (BaseLayout) SOLO en elementos bajo
- *   el pliegue al cargar: nunca en el H1 ni en la imagen LCP, y sin JS todo se ve normal.
+ * - Filas escalonadas: por tiempo, al entrar en pantalla. La clase .rv-row la pone un script
+ *   inline de <1 KB (BaseLayout) SOLO en elementos bajo el pliegue al cargar; sin JS todo se ve.
+ * - Fotos: sin animación de entrada. Se ven en cuanto cargan, sobre un fondo borroso diminuto
+ *   (data URI de ~150 bytes) y con un fundido de 250 ms solo si aún no estaban cargadas.
  *   (Antes iban con animation-timeline: el minificador fusionaba la regla en el shorthand
  *   `animation` y Chrome/Safari la descartaban: por eso no se veían.)
  * - Solo transform, opacity y clip-path: CLS 0.
@@ -294,15 +295,6 @@ ul[role='list'], ol[role='list'] { list-style: none; }
   .site-header__menu li a:hover, .site-header__menu li a:focus-visible, .site-header__menu a[aria-current='page'] { background-size: 100% 1px; }
   .text-link:hover, .event__link:hover { background-size: 0 1px; background-position: 100% 100%; }
 
-  /* 2. Revelado de fotos: la máscara se abre de arriba abajo y la foto se asienta (zoom 1,12 → 1) */
-  .rv-photo {
-    clip-path: inset(0 0 100% 0);
-    transform: scale(1.12);
-    transition: clip-path 1s cubic-bezier(.65, 0, .25, 1), transform 1.3s cubic-bezier(.2, .7, .2, 1);
-  }
-  .rv-photo.is-in { clip-path: inset(0 0 0 0); transform: none; }
-  picture:has(> .rv-photo) { display: block; overflow: clip; }
-
   /* 3. Filas de las listas: suben 32 px y aparecen escalonadas (100 ms entre filas) */
   .rv-row {
     opacity: 0;
@@ -311,4 +303,11 @@ ul[role='list'], ol[role='list'] { list-style: none; }
     transition-delay: calc(var(--i, 0) * 100ms);
   }
   .rv-row.is-in { opacity: 1; transform: none; }
+}
+
+/* Fondo borroso mientras carga cada foto (nunca en la imagen LCP ni en el hero) */
+.sb-ph { display: block; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.ph-pending { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-fade { transition: opacity .25s ease; }
 }

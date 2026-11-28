@@ -59,3 +59,26 @@ export const HERO_IMAGE = {
   widths: [360, 480, 560, 660, 760, 900, 1080, 1440],
   sizes: '(min-width: 768px) 45vw, calc(100vw - 40px)',
 };
+
+/**
+ * Placeholder borroso en línea (data URI): la misma foto a 20 px de ancho, WebP calidad 30
+ * (~100-150 bytes), con el mismo recorte que la imagen. Se descarga una sola vez en el build.
+ * Nunca para la imagen LCP: esa se pinta directamente.
+ */
+const phCache = new Map<string, Promise<string>>();
+export function blurPlaceholder(image: any, ratio?: number): Promise<string> {
+  const url = normalizeStoryblokImageUrl(typeof image === 'string' ? image : image?.filename);
+  if (!url || !url.includes('a.storyblok.com')) return Promise.resolve('');
+  const base = url.split('/m/')[0];
+  const focus = typeof image === 'object' && image?.focus ? image.focus : '';
+  const w = 20, h = ratio ? Math.round(w / ratio) : 0;
+  const crop = ratio && !focus ? '/smart' : '';
+  const src = `${base}/m/${w}x${h}${crop}/filters:format(webp):quality(30)${ratio && focus ? `:focal(${focus})` : ''}`;
+  if (!phCache.has(src)) {
+    phCache.set(src, fetch(src)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((b) => `data:image/webp;base64,${Buffer.from(b).toString('base64')}`)
+      .catch(() => ''));
+  }
+  return phCache.get(src)!;
+}
