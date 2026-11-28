@@ -1,0 +1,125 @@
+{
+  "component": {
+    "name": "image_text_section",
+    "display_name": "Image & Text Section",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "eyebrow": {
+        "type": "text",
+        "pos": 1,
+        "translatable": true,
+        "description": "Small text above the title."
+      },
+      "title": {
+        "type": "text",
+        "pos": 2,
+        "translatable": true
+      },
+      "text": {
+        "type": "richtext",
+        "pos": 3,
+        "translatable": true
+      },
+      "image": {
+        "type": "asset",
+        "pos": 4,
+        "filetypes": [
+          "images"
+        ]
+      },
+      "image_position": {
+        "type": "option",
+        "use_uuid": true,
+        "options": [
+          {
+            "name": "Left",
+            "value": "left"
+          },
+          {
+            "name": "Right",
+            "value": "right"
+          }
+        ],
+        "default_value": "left",
+        "pos": 5
+      },
+      "image_aspect_ratio": {
+        "type": "option",
+        "use_uuid": true,
+        "options": [
+          {
+            "name": "Portrait (4:5)",
+            "value": "portrait"
+          },
+          {
+            "name": "Square (1:1)",
+            "value": "square"
+          },
+          {
+            "name": "Landscape (16:9)",
+            "value": "landscape"
+          }
+        ],
+        "default_value": "portrait",
+        "pos": 6
+      },
+      "lead": {
+        "type": "text",
+        "translatable": true,
+        "description": "Frase en cursiva bajo el título.",
+        "pos": 7
+      },
+      "image_alt": {
+        "type": "text",
+        "translatable": true,
+        "pos": 8
+      },
+      "image_frame": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Sin marco",
+            "value": "none"
+          },
+          {
+            "name": "Óvalo con doble anillo",
+            "value": "oval"
+          }
+        ],
+        "pos": 9
+      },
+      "background": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Hueso",
+            "value": "none"
+          },
+          {
+            "name": "Niebla salvia",
+            "value": "mist"
+          }
+        ],
+        "pos": 10
+      },
+      "cta_label": {
+        "type": "text",
+        "translatable": true,
+        "pos": 11
+      },
+      "cta_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 12
+      }
+    }
+  }
+}

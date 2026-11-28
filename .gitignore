@@ -1,0 +1,40 @@
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# variables de entorno y secretos (solo .env.example, sin valores, va al repo)
+.env
+.env.*
+!.env.example
+.vercel/
+
+# macOS / editores
+.DS_Store
+.idea/
+
+# Copias de seguridad (pueden contener tokens del espacio de Storyblok)
+*.tgz
+storyblok-backup*/
+*backup*/
+
+# Material privado de la artista y del cliente (el repo es público)
+contenido/
+docs/clients/
+docs/sales/
+docs/clientes/
+docs/diseno/
+.mock/
+
+# Scripts de carga de contenido: llevan datos aún no públicos (fechas sin anunciar) y textos en borrador
+storyblok/migrations/*-content.py

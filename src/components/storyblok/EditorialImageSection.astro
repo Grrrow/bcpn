@@ -1,0 +1,35 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+
+const { blok } = Astro.props;
+const ratios: Record<string, number | undefined> = { auto: undefined, landscape: 3 / 2, portrait: 4 / 5, square: 1, cinema: 21 / 9 };
+const width = blok.image_width || 'wide';
+const ratio = ratios[blok.aspect_ratio || 'landscape'];
+const sizes = width === 'full' ? '100vw' : width === 'narrow' ? '(min-width: 768px) 560px, 100vw' : '(min-width: 1320px) 1192px, calc(100vw - 40px)';
+---
+<figure {...storyblokEditable(blok)} class:list={['eimage', `eimage--${width}`, `eimage--${blok.image_treatment || 'default'}`]}>
+  <div class:list={[width === 'full' ? '' : 'wrap']}>
+    {blok.image?.filename && (
+      <StoryblokImage
+        image={blok.image}
+        alt={blok.image_is_decorative ? '' : blok.image_alt || blok.image?.alt || ''}
+        ratio={ratio}
+        widths={[480, 768, 1080, 1440, 1920]}
+        sizes={sizes}
+        class="eimage__img"
+      />
+    )}
+    {blok.caption && <figcaption>{blok.caption}</figcaption>}
+  </div>
+</figure>
+
+<style>
+  .eimage { padding: calc(var(--stack) * .5) 0; }
+  .eimage :global(img) { width: 100%; height: auto; background: var(--placeholder); }
+  .eimage--narrow .wrap { max-width: calc(560px + 2 * var(--mx)); }
+  .eimage--medium .wrap { max-width: calc(880px + 2 * var(--mx)); }
+  .eimage--black_white :global(img) { filter: grayscale(1); }
+  .eimage figcaption { margin-top: 12px; font-size: .88rem; color: var(--on-surface-variant); }
+  .eimage--full figcaption { padding: 0 var(--mx); }
+</style>

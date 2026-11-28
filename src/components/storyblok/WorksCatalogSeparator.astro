@@ -1,0 +1,8 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+const { blok } = Astro.props;
+---
+<li {...storyblokEditable(blok)} class="wsep" role="presentation"><h3 class="label">{blok.title}</h3></li>
+<style>
+  .wsep { padding: 40px 0 10px; border-bottom: 1px solid var(--on-background); }
+</style>

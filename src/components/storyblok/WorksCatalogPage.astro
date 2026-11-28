@@ -1,0 +1,28 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok } = Astro.props;
+// Compatibilidad: versiones antiguas guardaban los grupos en `catalog`
+const groups = blok.groups?.length ? blok.groups : blok.catalog || [];
+---
+<div {...storyblokEditable(blok)} class="page">
+  <header class="page-head wrap">
+    {blok.title && <h1>{blok.title}</h1>}
+    {blok.intro && <p>{blok.intro}</p>}
+    {groups.length > 1 && (
+      <nav class="works-index" aria-label={blok.title}>
+        <ul role="list">
+          {groups.map((g: any, i: number) => <li><a href={`#${g.anchor_id || `grupo-${i + 1}`}`}>{g.title}</a></li>)}
+        </ul>
+      </nav>
+    )}
+  </header>
+  {blok.hero_image?.map((b: any) => <StoryblokComponent blok={b} />)}
+  {groups.map((g: any, i: number) => <StoryblokComponent blok={g} index={i} />)}
+  {blok.cta?.map((b: any) => <StoryblokComponent blok={b} />)}
+</div>
+
+<style>
+  .works-index ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 32px; }
+  .works-index a { display: inline-block; padding: 8px 0; font-weight: 500; }
+</style>

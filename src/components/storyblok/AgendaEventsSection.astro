@@ -1,0 +1,63 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+import { getLocaleFromUrl } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { getUpcomingEvents, getPastEvents, getEventDate, hasExactDate, groupBySeason } from '../../utils/events';
+import { generateEventSchema, graph } from '../../utils/schema';
+import { getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const rawCta = linkHref(blok.empty_cta_link);
+const emptyHref = rawCta && !isExternal(rawCta) && !rawCta.startsWith('mailto:') ? getLocalizedPath(rawCta, locale) : rawCta;
+const items = blok.items || [];
+const upcoming = getUpcomingEvents(items);
+const past = blok.show_past_events === false ? [] : getPastEvents(items);
+// Las fechas pasadas se agrupan solas por temporada (sep.–ago.)
+const seasons = groupBySeason(past);
+
+// JSON-LD solo para eventos con fecha exacta (no inventamos días)
+const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) => [e, true])]
+  .filter(([e]) => hasExactDate(e))
+  .map(([e, isPast]) => generateEventSchema(e, getEventDate(e), isPast as boolean));
+---
+<section {...storyblokEditable(blok)} class="agenda">
+  <div class="wrap">
+    {blok.title && <h2 class="h2">{blok.title}</h2>}
+    <h2 class="label agenda__group">{blok.upcoming_label || t('agenda.upcoming')}</h2>
+    {upcoming.length > 0 ? (
+      <ul class="rule-list" role="list">{upcoming.map((e: any) => <StoryblokComponent blok={e} />)}</ul>
+    ) : (
+      <div class="agenda-empty">
+        <p class="agenda-empty__text">{blok.empty_state_text || t('agenda.empty')}</p>
+        {blok.empty_cta_label && emptyHref && <a class="btn" href={emptyHref}>{blok.empty_cta_label}</a>}
+      </div>
+    )}
+    {seasons.length > 0 && (
+      <>
+        <h2 class="label agenda__group agenda__group--past">{blok.seasons_label || blok.past_label || t('agenda.past')}</h2>
+        {seasons.map(({ season, items: list }) => (
+          <section class="agenda__season" aria-labelledby={`temporada-${season.replace('/', '-')}`}>
+            <h3 class="agenda__season-title" id={`temporada-${season.replace('/', '-')}`}>{t('agenda.season')} {season}</h3>
+            <ul class="rule-list" role="list">{list.map((e: any) => <StoryblokComponent blok={e} headingLevel="h4" />)}</ul>
+          </section>
+        ))}
+      </>
+    )}
+  </div>
+  {events.length > 0 && <script type="application/ld+json" set:html={graph(events)} />}
+</section>
+
+<style>
+  .agenda { padding-bottom: var(--stack); }
+  .agenda__group { margin-bottom: 12px; }
+  .agenda__group--past { margin-top: calc(var(--stack) * .75); }
+  .agenda__season + .agenda__season { margin-top: 48px; }
+  .agenda__season-title { font: italic 400 clamp(1.4rem, 1vw + 1.1rem, 1.9rem)/1.2 var(--serif); color: var(--secondary); margin: 20px 0 12px; }
+  .agenda-empty { display: grid; gap: 28px; justify-items: start; padding: 32px 0 8px; border-top: 1px solid var(--on-background); }
+  .agenda-empty__text { font: 400 clamp(1.7rem, 2.4vw + .9rem, 3rem)/1.15 var(--serif); letter-spacing: -.01em; max-width: 26ch; }
+  @media (min-width: 1100px) { .agenda-empty { grid-template-columns: 1fr auto; align-items: end; gap: 48px; } }
+</style>

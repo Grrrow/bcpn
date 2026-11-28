@@ -1,0 +1,49 @@
+{
+  "component": {
+    "name": "media_gallery",
+    "display_name": "Media Gallery",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 0
+      },
+      "description": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 1
+      },
+      "images": {
+        "type": "multiasset",
+        "filetypes": [
+          "images"
+        ],
+        "description": "Usa el título del asset como pie y el copyright como crédito.",
+        "pos": 2
+      },
+      "layout": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "editorial",
+        "options": [
+          {
+            "name": "Rejilla",
+            "value": "grid"
+          },
+          {
+            "name": "Mosaico",
+            "value": "mosaic"
+          },
+          {
+            "name": "Editorial (pares con desfase)",
+            "value": "editorial"
+          }
+        ],
+        "pos": 3
+      }
+    }
+  }
+}

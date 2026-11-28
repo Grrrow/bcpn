@@ -1,0 +1,22 @@
+{
+  "component": {
+    "name": "download_item",
+    "display_name": "Download Item",
+    "component_group_name": "Content",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "title": {
+        "type": "text",
+        "pos": 1,
+        "translatable": true,
+        "description": "Download label or asset title (e.g. 'High-Res Press Kit')."
+      },
+      "file": {
+        "type": "asset",
+        "pos": 2,
+        "description": "PDF or media file to download."
+      }
+    }
+  }
+}

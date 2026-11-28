@@ -1,0 +1,44 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import { getLocaleFromUrl } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { getEventDate, hasExactDate, isEventUpcoming } from '../../utils/events';
+import { linkHref } from '../../utils/storyblok';
+
+const { blok, headingLevel = 'h3' } = Astro.props;
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+const d = getEventDate(blok);
+const iso = d && hasExactDate(blok) ? d.toISOString().slice(0, 10) : d ? String(d.getFullYear()) : undefined;
+const past = !isEventUpcoming(blok);
+const href = linkHref(blok.details_link);
+const Tag = headingLevel as any;
+const place = [blok.venue || blok.subtitle, blok.location_label].filter(Boolean).join(', ');
+const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : '';
+---
+<li {...storyblokEditable(blok)} class:list={['event', { 'event--past': past }]}>
+  <time datetime={iso}>{blok.date_label}{blok.date_sublabel && <small>{blok.date_sublabel}</small>}</time>
+  <Tag class="event__title">{blok.title}</Tag>
+  <p class="event__meta">
+    {blok.role && <strong>{blok.role}</strong>}
+    {withLine && <span>{withLine}</span>}
+    {place && <span>{place}</span>}
+    {blok.organizer && <span>{blok.organizer}</span>}
+  </p>
+  {href && blok.details_label && !past && (
+    <a class="event__link" href={href} target={blok.open_in_new_tab ? '_blank' : undefined} rel={blok.open_in_new_tab ? 'noopener' : undefined}>{blok.details_label}</a>
+  )}
+</li>
+
+<style>
+  .event { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 4px 20px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .event time { grid-row: span 3; font: 400 clamp(2.2rem, 2vw + 1.4rem, 3rem)/.9 var(--serif); min-width: 96px; }
+  .event time small { display: block; font: 500 .82rem/1.3 var(--sans); color: var(--on-surface-variant); margin-top: 8px; }
+  .event__title { font: 400 1.45rem/1.2 var(--serif); }
+  .event__meta { display: flex; flex-direction: column; color: var(--on-surface-variant); font-size: .95rem; }
+  .event__meta strong { color: var(--secondary); font-weight: 600; }
+  .event__link { justify-self: start; font-weight: 500; padding: 6px 0; }
+  @media (min-width: 1100px) {
+    .event { grid-template-columns: 150px 1.6fr 1fr auto; align-items: center; gap: 4px 32px; }
+    .event time { grid-row: auto; }
+  }
+</style>

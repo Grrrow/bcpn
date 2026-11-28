@@ -1,0 +1,52 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok } = Astro.props;
+const featured = blok.featured_media || [];
+const items = blok.media_items || [];
+const videos = blok.videos || [];
+---
+<div {...storyblokEditable(blok)} class="page">
+  <header class="page-head wrap">
+    {blok.title && <h1>{blok.title}</h1>}
+    {blok.intro && <p>{blok.intro}</p>}
+  </header>
+  {(featured.length > 0 || items.length > 0) && (
+    <section class="wrap media-cards">
+      {[...featured, ...items].map((b: any) => <StoryblokComponent blok={b} />)}
+    </section>
+  )}
+  {videos.length > 0 && (
+    <section class="videos" id="videos" aria-labelledby="videos-t">
+      <div class="wrap">
+        <header class="videos__head">
+          <h2 class="h2" id="videos-t">{blok.videos_title || 'Vídeos'}</h2>
+          {blok.videos_intro && <p>{blok.videos_intro}</p>}
+        </header>
+        <div class="videos__grid">
+          {videos.map((v: any) => <StoryblokComponent blok={v} />)}
+        </div>
+      </div>
+    </section>
+  )}
+  {blok.gallery?.map((b: any) => <StoryblokComponent blok={b} />)}
+</div>
+
+<style>
+  .videos { padding-bottom: var(--stack); }
+  .videos__head { display: grid; gap: 14px; margin-bottom: 40px; padding-top: 28px; border-top: 1px solid var(--on-background); }
+  .videos__head p { max-width: 56ch; color: var(--on-surface-variant); }
+  .videos__grid { display: grid; gap: 56px 32px; }
+  @media (min-width: 768px) {
+    .videos__grid { grid-template-columns: 1fr 1fr; }
+    /* El primero, a todo el ancho: el vídeo más reciente manda */
+    .videos__grid > :global(:first-child) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .videos__grid { grid-template-columns: repeat(3, 1fr); }
+    .videos__head { grid-template-columns: 5fr 7fr; align-items: end; gap: 64px; }
+    .videos__grid > :global(:first-child) { grid-template-columns: 8fr 4fr; gap: 40px; align-items: end; }
+  }
+  .media-cards { display: grid; gap: 32px; padding-bottom: var(--stack); }
+  @media (min-width: 768px) { .media-cards { grid-template-columns: 1fr 1fr; } }
+</style>

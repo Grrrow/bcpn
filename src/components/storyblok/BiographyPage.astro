@@ -1,0 +1,8 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok } = Astro.props;
+---
+<div {...storyblokEditable(blok)} class="page page--bio">
+  {blok.body?.map((b: any) => <StoryblokComponent blok={b} />)}
+</div>

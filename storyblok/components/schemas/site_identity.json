@@ -1,0 +1,119 @@
+{
+  "component": {
+    "name": "site_identity",
+    "display_name": "Site Identity",
+    "component_group_name": "Global",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "site_name": {
+        "type": "text",
+        "translatable": true,
+        "pos": 0
+      },
+      "site_tagline": {
+        "type": "text",
+        "translatable": true,
+        "pos": 1
+      },
+      "logo": {
+        "type": "asset",
+        "pos": 2
+      },
+      "logo_dark": {
+        "type": "asset",
+        "pos": 3
+      },
+      "favicon": {
+        "type": "asset",
+        "pos": 4
+      },
+      "default_og_image": {
+        "type": "asset",
+        "pos": 5
+      },
+      "brand_color": {
+        "type": "text",
+        "pos": 6
+      },
+      "organization_name": {
+        "type": "text",
+        "translatable": true,
+        "pos": 7
+      },
+      "organization_type": {
+        "type": "option",
+        "options": [
+          {
+            "name": "Person",
+            "value": "Person"
+          },
+          {
+            "name": "Organization",
+            "value": "Organization"
+          },
+          {
+            "name": "PerformingGroup",
+            "value": "PerformingGroup"
+          },
+          {
+            "name": "MusicGroup",
+            "value": "MusicGroup"
+          }
+        ],
+        "pos": 8
+      },
+      "person_name": {
+        "type": "text",
+        "translatable": true,
+        "pos": 9
+      },
+      "person_job_title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 10
+      },
+      "short_bio": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 11
+      },
+      "alternate_names": {
+        "type": "textarea",
+        "translatable": false,
+        "description": "Otras formas del nombre, una por línea (JSON-LD alternateName).",
+        "pos": 12
+      },
+      "nationality": {
+        "type": "text",
+        "translatable": true,
+        "description": "País de nacionalidad (JSON-LD).",
+        "pos": 13
+      },
+      "birth_place": {
+        "type": "text",
+        "translatable": true,
+        "description": "Lugar de nacimiento (JSON-LD).",
+        "pos": 14
+      },
+      "knows_about": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Especialidades, una por línea (JSON-LD knowsAbout).",
+        "pos": 15
+      },
+      "awards": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Premios, uno por línea (JSON-LD award).",
+        "pos": 16
+      },
+      "alumni_of": {
+        "type": "textarea",
+        "translatable": false,
+        "description": "Centros de formación, uno por línea (JSON-LD alumniOf).",
+        "pos": 17
+      }
+    }
+  }
+}

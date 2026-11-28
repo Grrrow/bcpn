@@ -1,0 +1,130 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+import { getStoryblokImageDimensions } from '../../utils/storyblok-image';
+import { getLocaleFromUrl, getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const resolve = (l: any) => {
+  const raw = linkHref(l);
+  return !raw || isExternal(raw) || raw.startsWith('mailto:') ? raw : getLocalizedPath(raw, locale);
+};
+
+// El nombre se parte en dos líneas: la primera palabra arriba y el resto desplazado
+const words = String(blok.title || '').trim().split(/\s+/);
+const line1 = words[0] || '';
+const line2 = words.slice(1).join(' ');
+const position = blok.image_position || 'right_full';
+const ctaHref = resolve(blok.cta_link);
+const secondaryHref = resolve(blok.secondary_cta_link);
+// La foto se muestra siempre entera, con su proporción real (punto de Borja v3.2): sin recortes
+const dims = blok.image?.filename ? getStoryblokImageDimensions(blok.image.filename) : null;
+const ar = dims ? +(dims.width / dims.height).toFixed(4) : 2 / 3;
+---
+<section {...storyblokEditable(blok)} class:list={['hero', `hero--${position}`]} style={`--ar:${ar}`}>
+  {blok.image?.filename && (
+    <figure class="hero__photo">
+      <StoryblokImage
+        image={blok.image}
+        alt={blok.image_alt || blok.image?.alt || ''}
+        widths={[390, 600, 828, 1080, 1440]}
+        sizes="(min-width: 768px) 45vw, calc(100vw - 40px)"
+        isLcp={blok.is_lcp !== false}
+        class="hero__img"
+        style={`object-position:${blok.object_position || '60% 100%'}`}
+      />
+    </figure>
+  )}
+  <div class="hero__text">
+    <h1 class="hero__name">
+      <span>{line1}</span>{line2 && <span>{line2}</span>}
+    </h1>
+    <div class="hero__sub">
+      {blok.subtitle && <p class="hero__role">{blok.subtitle}</p>}
+      {(blok.eyebrow && !blok.subtitle) && <p class="hero__role">{blok.eyebrow}</p>}
+      <div>
+        {blok.description && <p class="hero__desc">{blok.description}</p>}
+        {(blok.cta_text || blok.secondary_cta_text) && (
+          <div class="hero__cta">
+            {blok.cta_text && ctaHref && <a class="btn" href={ctaHref}>{blok.cta_text}</a>}
+            {blok.secondary_cta_text && secondaryHref && <a class="text-link" href={secondaryHref}>{blok.secondary_cta_text}</a>}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+   * Hero v3.2 (referencia de Borja): Belén siempre entera y protagonista.
+   * - Escritorio y tableta (≥ 768 px): cabecera sólida; a la izquierda el nombre en dos líneas sobre hueso,
+   *   con "Castillo" desplazado y montando un poco (≈ 8 % del ancho de la foto) sobre el borde de la foto;
+   *   debajo, rol, frase y botón. A la derecha la foto ocupa ~45 % del ancho y toda la altura bajo la cabecera.
+   *   La foto se ajusta con object-fit: cover anclada abajo: si sobra, solo se recorta ventana por arriba.
+   *   La proporción de la caja se limita (entre la de la foto y 1,05) para que el recorte nunca llegue a Belén
+   *   (que ocupa la mitad inferior derecha: x 30-90 %, y 45-100 %) ni se corte por los lados.
+   * - Móvil: la misma idea apilada: foto completa sin recortes y el nombre debajo, sin taparla.
+   * - Tamaños fijados por CSS y width/height reales en el <img>: CLS 0.
+   */
+  .hero { position: relative; display: grid; padding-top: var(--header-h); }
+  .hero__photo {
+    position: relative; margin: 0 var(--mx);
+    width: min(calc(100% - 2 * var(--mx)), calc(72svh * var(--ar)));
+    aspect-ratio: var(--ar); justify-self: center;
+    background: var(--placeholder); overflow: hidden;
+  }
+  .hero__photo :global(picture), .hero__photo :global(img) { display: block; width: 100%; height: 100%; }
+  .hero__photo :global(img) { object-fit: cover; } /* encuadre: campo object_position (por defecto 60% 100%) */
+  .hero__name {
+    position: relative; z-index: 2;
+    margin: 28px var(--mx) 0;
+    font: 400 clamp(4.2rem, 15vw, 15rem)/.82 var(--serif);
+    font-optical-sizing: auto;
+    letter-spacing: -.035em;
+    color: var(--on-background);
+  }
+  .hero__name span { display: block; }
+  .hero__name span + span { padding-left: .3em; }
+  .hero__sub { display: grid; gap: 18px; margin: 28px var(--mx) 56px; }
+  .hero__role { font: italic 400 clamp(1.3rem, 1.4vw + .9rem, 2rem)/1.2 var(--serif); color: var(--secondary); }
+  .hero__desc { max-width: 36ch; color: var(--on-surface-variant); }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 20px; }
+
+  @media (min-width: 768px) {
+    .hero--right_full {
+      --avail-h: max(560px, calc(100svh - var(--header-h)));
+      /* ~45 % del ancho, sin que la caja pase de 1,05:1 (así el recorte superior no llega a Belén) */
+      --photo-w: min(45vw, calc(var(--avail-h) * 1.05));
+      /* Toda la altura disponible; en pantallas muy altas, la de la foto entera (sin recortar los lados) */
+      --photo-h: min(var(--avail-h), calc(var(--photo-w) / var(--ar)));
+      grid-template-columns: 1fr var(--photo-w);
+      align-items: end;
+    }
+    .hero--right_full .hero__photo {
+      grid-column: 2; grid-row: 1; margin: 0;
+      width: var(--photo-w); height: var(--photo-h); aspect-ratio: auto;
+    }
+    .hero--right_full .hero__text { grid-column: 1 / -1; grid-row: 1; align-self: end; padding: 0 var(--mx) clamp(32px, 6svh, 64px); }
+    .hero--right_full .hero__name {
+      margin: 0;
+      /* "Castillo" acaba (≈ 3,7 em con su sangría) un 8 % del ancho de la foto dentro de ella */
+      font-size: min(18rem, calc((100vw - .92 * var(--photo-w) - var(--mx)) / 3.7));
+      mix-blend-mode: multiply;
+    }
+    .hero--right_full .hero__name span + span { padding-left: .55em; }
+    .hero--right_full .hero__sub { margin: 32px 0 0; max-width: calc(100vw - var(--photo-w) - 2 * var(--mx) - 24px); }
+  }
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .hero--right_full .hero__sub { gap: 12px; }
+    .hero--right_full .hero__desc { font-size: 1rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__name span { animation: hero-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+    .hero__name span + span { animation-delay: .12s; }
+    @keyframes hero-rise { from { opacity: 0; transform: translateY(.18em); } to { opacity: 1; transform: none; } }
+  }
+</style>

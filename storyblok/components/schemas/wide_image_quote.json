@@ -1,0 +1,64 @@
+{
+  "component": {
+    "name": "wide_image_quote",
+    "display_name": "Wide Image Quote",
+    "description": "Foto a sangre con una frase en Bodoni cursiva y el crédito.",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "image": {
+        "type": "asset",
+        "filetypes": [
+          "images"
+        ],
+        "pos": 0
+      },
+      "image_alt": {
+        "type": "text",
+        "translatable": true,
+        "pos": 1
+      },
+      "quote": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 2
+      },
+      "credit": {
+        "type": "text",
+        "translatable": true,
+        "description": "Pie y crédito, p. ej. \"Recital lírico. Foto: Ferdi Pérez\".",
+        "pos": 3
+      },
+      "object_position": {
+        "type": "text",
+        "translatable": false,
+        "description": "Encuadre en escritorio (CSS object-position), p. ej. \"30% 40%\".",
+        "pos": 4
+      },
+      "object_position_mobile": {
+        "type": "text",
+        "translatable": false,
+        "description": "Encuadre en móvil, p. ej. \"12% 40%\".",
+        "pos": 5
+      },
+      "caption_position": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "left",
+        "options": [
+          {
+            "name": "Abajo a la izquierda",
+            "value": "left"
+          },
+          {
+            "name": "Abajo a la derecha",
+            "value": "right"
+          }
+        ],
+        "description": "Dónde va la frase sobre la foto (en móvil va siempre debajo).",
+        "pos": 6
+      }
+    }
+  }
+}

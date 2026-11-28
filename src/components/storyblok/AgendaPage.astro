@@ -1,0 +1,14 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok } = Astro.props;
+---
+<div {...storyblokEditable(blok)} class="page">
+  <header class="page-head wrap">
+    {blok.title && <h1>{blok.title}</h1>}
+    {blok.intro && <p>{blok.intro}</p>}
+  </header>
+  {blok.hero_image?.map((b: any) => <StoryblokComponent blok={b} />)}
+  {blok.events_section?.map((b: any) => <StoryblokComponent blok={b} />)}
+  {blok.cta?.map((b: any) => <StoryblokComponent blok={b} />)}
+</div>

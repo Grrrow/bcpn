@@ -1,0 +1,182 @@
+---
+import { useStoryblokApi, getLiveStory } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLocaleFromUrl, getLocalizedPath, stripLocaleFromSlug } from '../i18n/utils';
+import { defaultLocale, locales, prefixedLocales, type LocaleCode } from '../i18n/config';
+import { buildAbsoluteUrl } from '../utils/urls';
+import { mergeSeo } from '../utils/seo';
+import { getStoryblokVersion } from '../utils/storyblok';
+import { setInterfaceTexts } from '../i18n/ui';
+
+export async function getStaticPaths() {
+  /** Secciones que no se publican aunque existan en Storyblok (las noticias, por ahora). */
+  const DISABLED_SECTIONS = ['news'];
+  const storyblokApi = useStoryblokApi();
+  let links = [];
+  try {
+    const { data } = await storyblokApi.get('cdn/links', {
+      version: 'draft',
+    });
+    links = Object.values(data.links);
+  } catch (error) {
+    console.warn('Failed to fetch Storyblok links for static paths. Using fallback.');
+  }
+
+  const paths: any[] = [];
+  links.forEach((link: any) => {
+    if (link.is_folder) return;
+    // Las historias de configuración no son páginas
+    if (link.slug === 'global-config' || link.slug.startsWith('settings/')) return;
+    // Secciones desactivadas: sus historias siguen en Storyblok, pero no se generan (decisión de Borja, 2026-11-28)
+    if (DISABLED_SECTIONS.some((sec) => link.slug === sec || link.slug.startsWith(`${sec}/`))) return;
+    
+    // Base slug
+    let slug = link.slug === 'home' ? undefined : link.slug;
+    paths.push({ params: { slug } });
+    
+    // Versiones en idiomas secundarios (p. ej. /en/...)
+    prefixedLocales.forEach((code) => {
+      paths.push({ params: { slug: slug ? `${code}/${slug}` : code } });
+    });
+
+    // For Storyblok preview, we need /home and /<lang>/home to resolve
+    if (link.slug === 'home') {
+      paths.push({ params: { slug: 'home' } });
+      prefixedLocales.forEach((code) => paths.push({ params: { slug: `${code}/home` } }));
+    }
+  });
+
+  if (paths.length === 0) {
+    paths.push({ params: { slug: undefined } });
+    paths.push({ params: { slug: 'home' } });
+    prefixedLocales.forEach((code) => {
+      paths.push({ params: { slug: code } });
+      paths.push({ params: { slug: `${code}/home` } });
+    });
+  }
+
+  return paths;
+}
+
+// Extract the path from the slug parameter
+const slug = Astro.params.slug || 'home';
+const url = new URL(Astro.request.url);
+const currentLocale = getLocaleFromUrl(url);
+
+// El idioma por defecto (español, en la raíz) es el "Default" del espacio de Storyblok.
+// Los idiomas secundarios (p. ej. inglés bajo /en/) se piden con el parámetro `language`.
+const languageParam = currentLocale === defaultLocale ? 'default' : currentLocale;
+
+const version = getStoryblokVersion(url);
+
+const storyblokApi = useStoryblokApi();
+
+let story;
+let globalConfig;
+
+try {
+  // Clean up the slug for Storyblok API (remove leading locale prefix, e.g. 'en/')
+  const cleanSlug = stripLocaleFromSlug(slug) || 'home';
+
+  // Attempt to get the story via Live Preview first
+  const liveStory = await getLiveStory(Astro);
+  
+  // Ensure the live story matches the current route
+  if (liveStory && liveStory.slug === (cleanSlug === 'home' ? 'home' : cleanSlug)) {
+    story = liveStory;
+  } else {
+    // Fallback to standard API fetch
+    const { data } = await storyblokApi.get(`cdn/stories/${cleanSlug}`, {
+      version: version,
+      language: languageParam,
+    });
+    story = data.story;
+  }
+
+  // Ideally, fetch the global config separately if it's a singleton
+  try {
+    const configData = await storyblokApi.get('cdn/stories/settings/global-config', {
+      version: version,
+      language: languageParam,
+    }).catch(() => storyblokApi.get('cdn/stories/global-config', {
+      version: version,
+      language: languageParam,
+    }));
+    globalConfig = configData.data.story.content;
+    // Textos de interfaz editables (global-config → Textos de interfaz)
+    setInterfaceTexts(currentLocale, globalConfig?.interface_texts?.[0]);
+  } catch (e) {
+    // Suppress warning if not found, we fallback to empty
+    globalConfig = {};
+  }
+} catch (error: any) {
+  if (error.response?.status === 404) {
+    return Astro.redirect('/404');
+  }
+  // Let the error bubble up in development, otherwise 404
+  if (import.meta.env.PROD) {
+    return Astro.redirect('/404');
+  } else {
+    throw error;
+  }
+}
+
+if (!story) {
+  return Astro.redirect('/404');
+}
+
+// Prepare alternates for hreflang
+// Storyblok provides alternate links in the response if configured
+// A proper implementation would use story.alternates from Storyblok API
+// Con barra final para coincidir con la canonical (trailingSlash de las rutas estáticas)
+const basePath = story.slug === 'home' ? '/' : `/${story.slug}/`;
+const localeAlternates = (Object.keys(locales) as LocaleCode[]).map((code) => ({
+  href: buildAbsoluteUrl(getLocalizedPath(basePath, code)),
+  hreflang: code,
+}));
+// x-default apunta a la versión en el idioma por defecto
+const alternates = [
+  ...localeAlternates,
+  { href: buildAbsoluteUrl(getLocalizedPath(basePath, defaultLocale)), hreflang: 'x-default' },
+];
+
+// Merge SEO data
+// Assuming SEO block is a single block in an array field called 'seo'
+const pageSeo = story.content.seo ? story.content.seo[0] : {};
+const mergedSeo = mergeSeo(pageSeo, globalConfig);
+// /home y /en/home solo existen para el editor visual: nunca se indexan
+const rawSlug = Astro.params.slug || '';
+const isHomeAlias = rawSlug === 'home' || prefixedLocales.some((code) => rawSlug === `${code}/home`);
+if (isHomeAlias) mergedSeo.noindex = true;
+// Global config → enable_indexing desactivado: toda la web en noindex (además de robots.txt)
+if (globalConfig?.enable_indexing === false) mergedSeo.noindex = true;
+const canonicalPath = isHomeAlias ? getLocalizedPath('/', currentLocale) : url.pathname;
+
+const currentPath = url.pathname;
+---
+
+<BaseLayout
+  locale={currentLocale}
+  currentPath={currentPath}
+  seo={{
+    ...mergedSeo,
+    canonical: buildAbsoluteUrl(canonicalPath),
+  }}
+  globalConfig={globalConfig}
+  alternates={alternates}
+  storyComponent={story.content.component}
+  isHome={story.slug === 'home'}
+>
+  {
+    isHomeAlias && (
+      <script is:inline>
+        const cleanPath = window.location.pathname.replace(/\/$/, '');
+        if (/^(\/[a-z]{2})?\/home$/.test(cleanPath) && !window.location.search.includes('_storyblok') && window.self === window.top) {
+          window.location.replace(cleanPath.replace(/home$/, ''));
+        }
+      </script>
+    )
+  }
+  <StoryblokComponent blok={story.content} />
+</BaseLayout>

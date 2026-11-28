@@ -1,0 +1,178 @@
+---
+import type { LocaleCode } from '../../i18n/config';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { getLocalizedPath, isHomePath } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+export interface Props {
+  locale: LocaleCode;
+  currentPath: string;
+  globalConfig?: any;
+  alternates?: { href: string; hreflang: string }[];
+  overlay?: boolean;
+}
+
+const { locale, currentPath, globalConfig, alternates = [], overlay = false } = Astro.props;
+const t = useTranslations(locale);
+const headerConfig = globalConfig?.header?.[0] || {};
+const siteName = globalConfig?.site_identity?.[0]?.site_name || '';
+const brandText = headerConfig.brand_text || siteName;
+const navigation = headerConfig.navigation || [];
+const showLanguageSwitcher = headerConfig.show_language_switcher ?? true;
+// Cabecera compacta con fondo sólido: se oculta al bajar y reaparece al subir (salvo con movimiento reducido)
+const sticky = headerConfig.sticky_header ?? true;
+
+const norm = (p: string) => p.split('/').filter(Boolean).join('/');
+const items = navigation.map((item: any) => {
+  const raw = linkHref(item.link) || '/';
+  const href = isExternal(raw) ? raw : getLocalizedPath(raw, locale);
+  const active = !isExternal(href) && (norm(href) === '' ? isHomePath(currentPath) : norm(currentPath).startsWith(norm(href)));
+  return { label: item.label, href, active, external: isExternal(href) };
+});
+const homeHref = getLocalizedPath('/', locale);
+---
+
+<header class:list={['site-header', { 'site-header--overlay': overlay, 'site-header--sticky': sticky }]} data-sticky={sticky ? '' : undefined}>
+  <div class="wrap site-header__bar">
+    <a class="site-header__mark" href={homeHref} aria-label={`${siteName}, ${t('nav.home')}`}>{brandText}</a>
+
+    <nav class="site-header__nav" aria-label={t('nav.main')}>
+      <button
+        class="site-header__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-open-label={t('nav.menu')}
+        data-close-label={t('nav.close')}
+      >
+        <span class="site-header__toggle-text">{t('nav.menu')}</span>
+        <span class="site-header__toggle-icon" aria-hidden="true"></span>
+      </button>
+      <div class="site-header__menu" id="site-menu">
+        <ul role="list">
+          {items.map((item: any) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={item.active ? 'page' : undefined}
+                {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}
+              >{item.label}</a>
+            </li>
+          ))}
+        </ul>
+        {showLanguageSwitcher && (
+          <LanguageSwitcher currentLocale={locale} currentPath={currentPath} alternates={alternates} />
+        )}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var btn = document.querySelector('.site-header__toggle');
+    if (!btn) return;
+    var header = btn.closest('.site-header');
+    var text = btn.querySelector('.site-header__toggle-text');
+    function set(open) {
+      btn.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+      text.textContent = open ? btn.dataset.closeLabel : btn.dataset.openLabel;
+    }
+    btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    });
+    header.querySelectorAll('#site-menu a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+
+    // Se oculta al bajar y reaparece al subir. Nunca mientras el menú está abierto ni con el foco dentro.
+    if (!header.hasAttribute('data-sticky')) return;
+    var lastY = window.scrollY, ticking = false;
+    function update() {
+      var y = window.scrollY;
+      var open = header.classList.contains('is-open') || header.contains(document.activeElement);
+      header.classList.toggle('is-scrolled', y > 8);
+      if (open || y < 120 || y < lastY - 4) header.classList.remove('is-hidden');
+      else if (y > lastY + 4) header.classList.add('is-hidden');
+      if (Math.abs(y - lastY) > 4) lastY = y;
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    header.addEventListener('focusin', function () { header.classList.remove('is-hidden'); });
+    update();
+  })();
+</script>
+
+<style>
+  /* Fondo sólido siempre: el menú nunca queda sobre una foto (contraste AA garantizado) */
+  .site-header { position: relative; z-index: 20; background: var(--background); }
+  .site-header--overlay, .site-header--sticky { position: fixed; inset: 0 0 auto 0; }
+  .site-header::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: var(--rule); opacity: 0; transition: opacity .2s ease;
+  }
+  .site-header.is-scrolled::after { opacity: 1; }
+  .site-header.is-hidden:not(.is-open) { translate: 0 -100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header--sticky { transition: translate .3s ease; }
+  }
+  /* Sin animación pedida: la cabecera se queda fija y visible */
+  @media (prefers-reduced-motion: reduce) {
+    .site-header.is-hidden:not(.is-open) { translate: none; }
+  }
+  .site-header__bar { display: flex; justify-content: space-between; align-items: center; height: var(--header-h); }
+  .site-header__mark {
+    font: italic 500 1.15rem/1 var(--serif);
+    color: var(--on-background);
+    text-decoration: none;
+    position: relative; z-index: 2;
+    padding: 10px 0;
+  }
+  .site-header__mark:hover { color: var(--primary); }
+
+  .site-header__toggle {
+    position: relative; z-index: 2;
+    display: inline-flex; align-items: center; gap: 12px;
+    min-height: 44px; padding: 0 2px;
+    background: none; border: 0; cursor: pointer;
+    font: 500 .92rem/1 var(--sans); color: var(--on-background);
+  }
+  .site-header__toggle-icon { position: relative; width: 22px; height: 9px; }
+  .site-header__toggle-icon::before, .site-header__toggle-icon::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform .25s ease, top .25s ease;
+  }
+  .site-header__toggle-icon::before { top: 0; }
+  .site-header__toggle-icon::after { top: 8px; }
+  .is-open .site-header__toggle-icon::before { top: 4px; transform: rotate(45deg); }
+  .is-open .site-header__toggle-icon::after { top: 4px; transform: rotate(-45deg); }
+
+  .site-header__menu {
+    position: fixed; inset: 0;
+    display: none; flex-direction: column; justify-content: center; gap: 40px;
+    padding: calc(var(--header-h) + 24px) var(--mx) 48px;
+    background: var(--background);
+  }
+  .is-open .site-header__menu { display: flex; }
+  .site-header__menu ul { list-style: none; display: grid; gap: 6px; }
+  .site-header__menu a { color: var(--on-background); text-decoration: none; }
+  .site-header__menu li a { font: 400 clamp(2.2rem, 9vw, 3.4rem)/1.15 var(--serif); letter-spacing: -.02em; }
+  .site-header__menu a[aria-current='page'] { font-style: italic; color: var(--primary); }
+  .site-header__menu a:hover { color: var(--primary); }
+
+  @media (min-width: 1100px) {
+    .site-header__toggle { display: none; }
+    .site-header__menu {
+      position: static; display: flex; flex-direction: row; align-items: center; gap: 48px;
+      padding: 0; background: none;
+    }
+    .site-header__menu ul { display: flex; gap: 34px; }
+    .site-header__menu li a { font: 400 .92rem/1 var(--sans); letter-spacing: 0; padding: 10px 0; }
+    .site-header__menu a[aria-current='page'] { font-style: normal; text-decoration: underline; text-underline-offset: 6px; }
+  }
+</style>
+
+<style is:global>
+  html.menu-open { overflow: hidden; }
+</style>

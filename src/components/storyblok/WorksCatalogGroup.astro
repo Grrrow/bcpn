@@ -1,0 +1,24 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok, index = 0 } = Astro.props;
+const id = blok.anchor_id || `grupo-${index + 1}`;
+// Se respeta el orden del editor
+const items = blok.items || [];
+---
+<section {...storyblokEditable(blok)} class="wgroup" id={id} aria-labelledby={`${id}-t`}>
+  <div class="wrap">
+    <h2 class="h2" id={`${id}-t`}>{blok.title}</h2>
+    {blok.description && <p class="wgroup__desc">{blok.description}</p>}
+    <ul class="rule-list wgroup__list" role="list">
+      {items.map((item: any) => <StoryblokComponent blok={item} />)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .wgroup { padding-bottom: var(--stack); scroll-margin-top: 24px; }
+  .wgroup .h2 { margin-bottom: 14px; }
+  .wgroup__desc { max-width: 56ch; color: var(--on-surface-variant); margin-bottom: 28px; }
+  .wgroup .h2 + .wgroup__list { margin-top: 28px; }
+</style>

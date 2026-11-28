@@ -1,0 +1,70 @@
+{
+  "component": {
+    "name": "cta_section",
+    "display_name": "CTA Section",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "eyebrow": {
+        "type": "text",
+        "translatable": true,
+        "pos": 0
+      },
+      "title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 1
+      },
+      "description": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 2
+      },
+      "primary_label": {
+        "type": "text",
+        "translatable": true,
+        "pos": 3
+      },
+      "primary_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 4
+      },
+      "secondary_label": {
+        "type": "text",
+        "translatable": true,
+        "pos": 5
+      },
+      "secondary_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 6
+      },
+      "theme": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "light",
+        "options": [
+          {
+            "name": "Hueso",
+            "value": "light"
+          },
+          {
+            "name": "Niebla salvia",
+            "value": "mist"
+          },
+          {
+            "name": "Verde noche",
+            "value": "night"
+          }
+        ],
+        "pos": 7
+      }
+    }
+  }
+}

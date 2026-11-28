@@ -1,0 +1,49 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+
+const { blok } = Astro.props;
+const Tag = (blok.heading_level || 'h1') as any;
+const bw = (blok.image_treatment || 'default') === 'black_white';
+---
+<section {...storyblokEditable(blok)} class:list={['bio-hero', `bio-hero--${blok.image_position || 'right'}`]}>
+  <div class="wrap bio-hero__grid">
+    <div class="bio-hero__text">
+      <Tag class="bio-hero__title">{blok.title}</Tag>
+      {blok.eyebrow && <p class="lead bio-hero__lead">{blok.eyebrow}</p>}
+      {blok.intro && <p class="bio-hero__intro">{blok.intro}</p>}
+    </div>
+    {blok.image?.filename && (
+      <figure class:list={['bio-hero__media', { 'is-bw': bw }]}>
+        <StoryblokImage
+          image={blok.image}
+          alt={blok.image_is_decorative ? '' : blok.image_alt || blok.image?.alt || ''}
+          ratio={3 / 2}
+          widths={[480, 768, 1080, 1440, 1920]}
+          sizes="(min-width: 1100px) 58vw, calc(100vw - 40px)"
+          isLcp={blok.is_lcp !== false}
+          class="bio-hero__img"
+        />
+        {blok.image?.copyright && <figcaption>{blok.image.copyright}</figcaption>}
+      </figure>
+    )}
+  </div>
+</section>
+
+<style>
+  .bio-hero { padding: calc(var(--header-h) + 32px) 0 var(--stack); }
+  .bio-hero__grid { display: grid; gap: 36px; }
+  .bio-hero__title { font: 400 clamp(2.8rem, 6vw + 1rem, 7rem)/.92 var(--serif); letter-spacing: -.035em; max-width: 12ch; }
+  .bio-hero__lead { margin-top: 18px; }
+  .bio-hero__intro { margin-top: 22px; max-width: 46ch; color: var(--on-surface-variant); font-size: 1.125rem; }
+  .bio-hero__media { background: var(--placeholder); }
+  .bio-hero__media :global(img) { width: 100%; height: auto; }
+  .bio-hero__media.is-bw :global(img) { filter: grayscale(1); }
+  .bio-hero__media figcaption { margin-top: 10px; font-size: .82rem; color: var(--on-surface-variant); background: var(--background); }
+  @media (min-width: 1100px) {
+    .bio-hero { padding-top: calc(var(--header-h) + 64px); }
+    .bio-hero__grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: end; }
+    .bio-hero--left .bio-hero__media { order: -1; }
+    .bio-hero--left .bio-hero__grid { grid-template-columns: 7fr 5fr; }
+  }
+</style>

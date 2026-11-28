@@ -1,0 +1,55 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import { getLocaleFromUrl, getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+const { blok, headingLevel = 'h2' } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const resolve = (l: any) => {
+  const raw = linkHref(l);
+  return raw && !isExternal(raw) && !raw.startsWith('mailto:') ? getLocalizedPath(raw, locale) : raw;
+};
+const cols = [
+  { title: blok.left_title, text: blok.left_text, label: blok.left_link_label, href: resolve(blok.left_link) },
+  { title: blok.right_title, text: blok.right_text, label: blok.right_link_label, href: resolve(blok.right_link) },
+].filter((c) => c.title || c.text);
+const theme = blok.theme || 'night';
+const Tag = headingLevel as any;
+// Sin título, las dos columnas pasan a ser el primer nivel de encabezado
+const Sub = (blok.title ? (headingLevel === 'h2' ? 'h3' : 'h4') : headingLevel) as any;
+---
+<section {...storyblokEditable(blok)} class:list={['audience-split', `audience-split--${theme}`, { 'on-night': theme === 'night' }]} id="contacto">
+  <div class="wrap">
+    {blok.title && <Tag class="audience-split__title">{blok.title}</Tag>}
+    <div class="audience-split__duo">
+      {cols.map((c) => (
+        <div>
+          {c.title && <Sub class="audience-split__sub">{c.title}</Sub>}
+          {c.text && <p>{c.text}</p>}
+          {c.label && c.href && (
+            <a class:list={['btn', { 'btn--light': theme === 'night' }]} href={c.href} {...(isExternal(c.href) ? { target: '_blank', rel: 'noopener' } : {})}>{c.label}</a>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .audience-split { padding: var(--stack) 0; }
+  .audience-split--night { padding-bottom: calc(var(--stack) * .75); }
+  .audience-split__title { font: 400 clamp(2.4rem, 5vw + 1rem, 6rem)/.95 var(--serif); letter-spacing: -.03em; margin-bottom: 56px; }
+  .audience-split__duo { display: grid; gap: 56px; }
+  .audience-split__sub { font: italic 400 1.7rem/1.2 var(--serif); margin-bottom: 10px; color: var(--secondary); }
+  .audience-split--night .audience-split__sub { color: var(--inverse-accent); }
+  .audience-split p { max-width: 40ch; margin-bottom: 20px; color: var(--on-surface-variant); }
+  .audience-split--night p { color: var(--inverse-on-surface); }
+  .audience-split--night .btn--light { color: var(--inverse-surface); }
+  .audience-split--night .btn--light:hover { color: var(--inverse-surface); }
+  @media (min-width: 1100px) {
+    .audience-split__duo { grid-template-columns: 1fr 1fr; gap: 0; }
+    .audience-split__duo > div:first-child { padding-right: 64px; }
+    .audience-split__duo > div + div { border-left: 1px solid var(--rule); padding-left: 64px; }
+    .audience-split--night .audience-split__duo > div + div { border-left-color: var(--inverse-rule); }
+  }
+</style>

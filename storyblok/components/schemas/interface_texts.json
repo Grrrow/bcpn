@@ -1,0 +1,186 @@
+{
+  "component": {
+    "name": "interface_texts",
+    "display_name": "Textos de interfaz",
+    "description": "Textos pequeños de la web (botones, avisos, accesibilidad, página 404). Si dejas uno vacío, se usa el texto de siempre.",
+    "component_group_name": "Global",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "nav_skip": {
+        "type": "text",
+        "translatable": true,
+        "description": "Enlace oculto para saltar al contenido (lo usan teclado y lectores de pantalla). Ej.: \"Saltar al contenido\".",
+        "pos": 0
+      },
+      "nav_menu": {
+        "type": "text",
+        "translatable": true,
+        "description": "Botón del menú en el móvil. Ej.: \"Menú\".",
+        "pos": 1
+      },
+      "nav_close": {
+        "type": "text",
+        "translatable": true,
+        "description": "Botón para cerrar el menú en el móvil. Ej.: \"Cerrar menú\".",
+        "pos": 2
+      },
+      "nav_main": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre del menú principal para lectores de pantalla. Ej.: \"Principal\".",
+        "pos": 3
+      },
+      "nav_home": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre del enlace a la portada para lectores de pantalla. Ej.: \"Inicio\".",
+        "pos": 4
+      },
+      "lang_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre del selector de idioma para lectores de pantalla. Ej.: \"Idioma\".",
+        "pos": 5
+      },
+      "lang_es": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre del idioma español en el selector (lo leen los lectores de pantalla). Ej.: \"Español\".",
+        "pos": 6
+      },
+      "lang_en": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre del idioma inglés en el selector. Ej.: \"English\".",
+        "pos": 7
+      },
+      "footer_social": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre de la lista de redes del pie para lectores de pantalla. Ej.: \"Perfiles\".",
+        "pos": 8
+      },
+      "a11y_new_tab": {
+        "type": "text",
+        "translatable": true,
+        "description": "Aviso para lectores de pantalla cuando un enlace se abre en otra pestaña. Ej.: \"se abre en una pestaña nueva\".",
+        "pos": 9
+      },
+      "agenda_upcoming": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de reserva de las próximas fechas (si la sección no tiene el suyo). Ej.: \"Próximas fechas\".",
+        "pos": 10
+      },
+      "agenda_past": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de reserva de las fechas pasadas. Ej.: \"Actuaciones pasadas\".",
+        "pos": 11
+      },
+      "agenda_recent": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de reserva de las últimas actuaciones en la portada. Ej.: \"Últimas actuaciones\".",
+        "pos": 12
+      },
+      "agenda_empty": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Texto de reserva si no hay fechas próximas (si la sección no tiene el suyo).",
+        "pos": 13
+      },
+      "agenda_all": {
+        "type": "text",
+        "translatable": true,
+        "description": "Enlace de reserva a la agenda completa. Ej.: \"Ver toda la agenda\".",
+        "pos": 14
+      },
+      "agenda_with": {
+        "type": "text",
+        "translatable": true,
+        "description": "Palabra delante de los intérpretes de cada fecha. Ej.: \"Con\".",
+        "pos": 15
+      },
+      "agenda_season": {
+        "type": "text",
+        "translatable": true,
+        "description": "Palabra delante de cada temporada en las fechas pasadas. Ej.: \"Temporada\".",
+        "pos": 16
+      },
+      "works_all": {
+        "type": "text",
+        "translatable": true,
+        "description": "Enlace de reserva al repertorio completo. Ej.: \"Ver todo el repertorio\".",
+        "pos": 17
+      },
+      "works_conductor": {
+        "type": "text",
+        "translatable": true,
+        "description": "Etiqueta delante del director en cada producción. Ej.: \"Dirección musical:\".",
+        "pos": 18
+      },
+      "works_video": {
+        "type": "text",
+        "translatable": true,
+        "description": "Enlace de reserva al vídeo de una obra. Ej.: \"Ver vídeo\".",
+        "pos": 19
+      },
+      "video_play": {
+        "type": "text",
+        "translatable": true,
+        "description": "Botón de reproducir vídeo (lo leen los lectores de pantalla). Ej.: \"Reproducir vídeo\".",
+        "pos": 20
+      },
+      "media_videos": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de reserva de la sección de vídeos. Ej.: \"Vídeos\".",
+        "pos": 21
+      },
+      "photo_credit": {
+        "type": "text",
+        "translatable": true,
+        "description": "Palabra delante del autor de cada foto. Ej.: \"Foto\".",
+        "pos": 22
+      },
+      "contact_email": {
+        "type": "text",
+        "translatable": true,
+        "description": "Etiqueta de reserva sobre el email de contacto. Ej.: \"Email\".",
+        "pos": 23
+      },
+      "not_found_title": {
+        "type": "text",
+        "translatable": true,
+        "description": "Titular de la página de error 404 (página no encontrada).",
+        "pos": 24
+      },
+      "not_found_text": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Texto de la página 404.",
+        "pos": 25
+      },
+      "not_found_link": {
+        "type": "text",
+        "translatable": true,
+        "description": "Enlace de la página 404 para volver a la portada.",
+        "pos": 26
+      },
+      "image_fallback_alt": {
+        "type": "text",
+        "translatable": true,
+        "description": "Descripción de reserva de una imagen sin texto alternativo. Ej.: \"Imagen\".",
+        "pos": 27
+      },
+      "breadcrumb_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Nombre de las migas de pan para lectores de pantalla. Ej.: \"Ruta de navegación\".",
+        "pos": 28
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import { storyblok } from '@storyblok/astro';
+import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
+import basicSsl from '@vitejs/plugin-basic-ssl';
+import { storyblokComponents } from './src/storyblok/components.ts';
+
+const env = loadEnv('', process.cwd(), '');
+
+// El bridge de Storyblok (editor visual) solo se inyecta en desarrollo o en un build de
+// previsualización (STORYBLOK_DRAFT=true). En producción no se envía nada de JS de Storyblok.
+const isDev = process.argv.includes('dev');
+const isDraftBuild = (process.env.STORYBLOK_DRAFT || env.STORYBLOK_DRAFT) === 'true';
+// Web no indexable (noindex + robots Disallow): siempre con borradores, o si SITE_NOINDEX=true
+// (p. ej. producción en *.vercel.app antes de tener dominio).
+const isNoindex = isDraftBuild || (process.env.SITE_NOINDEX || env.SITE_NOINDEX) === 'true';
+const enableBridge = isDev || (process.env.STORYBLOK_BRIDGE || env.STORYBLOK_BRIDGE) === 'true';
+
+// https://astro.build/config
+export default defineConfig({
+  site: process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL || 'https://example.com',
+  integrations: [
+    storyblok({
+      accessToken: process.env.STORYBLOK_TOKEN || env.STORYBLOK_TOKEN,
+      components: storyblokComponents,
+      enableFallbackComponent: true,
+      bridge: enableBridge,
+      apiOptions: {
+        region: 'eu', // or 'us'
+      },
+    }),
+    sitemap({
+      filter: (page) => {
+        // Exclude internal configuration pages
+        if (page.includes('/settings/')) return false;
+        // Noticias desactivadas por ahora
+        if (/\/news(\/|$)/.test(page)) return false;
+        // Exclude explicit /home routes if using root redirect
+        if (page.endsWith('/home/') || page.endsWith('/home')) return false;
+        return true;
+      },
+      i18n: {
+        defaultLocale: 'es',
+        locales: {
+          en: 'en',
+          es: 'es',
+        },
+      },
+    }),
+  ],
+  vite: {
+    define: {
+      'import.meta.env.STORYBLOK_DRAFT': JSON.stringify(isDraftBuild),
+      'import.meta.env.SITE_NOINDEX': JSON.stringify(isNoindex),
+    },
+    plugins: [basicSsl()],
+    server: {
+      https: true,
+      headers: {
+        'Access-Control-Allow-Private-Network': 'true',
+      },
+      cors: {
+        origin: 'https://app.storyblok.com',
+        credentials: true,
+      },
+    },
+  },
+});
+

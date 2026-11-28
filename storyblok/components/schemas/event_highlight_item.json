@@ -1,0 +1,146 @@
+{
+  "component": {
+    "name": "event_highlight_item",
+    "display_name": "Event Highlight Item",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "date_label": {
+        "type": "text",
+        "pos": 0,
+        "translatable": true
+      },
+      "date_sublabel": {
+        "type": "text",
+        "pos": 1,
+        "translatable": true
+      },
+      "sort_date": {
+        "type": "datetime",
+        "pos": 2,
+        "translatable": false
+      },
+      "title": {
+        "type": "text",
+        "pos": 3,
+        "translatable": true
+      },
+      "subtitle": {
+        "type": "text",
+        "pos": 4,
+        "translatable": true
+      },
+      "location_label": {
+        "type": "text",
+        "pos": 5,
+        "translatable": true
+      },
+      "details_label": {
+        "type": "text",
+        "pos": 6,
+        "translatable": true
+      },
+      "details_link": {
+        "type": "multilink",
+        "pos": 7,
+        "translatable": false
+      },
+      "status": {
+        "type": "option",
+        "pos": 8,
+        "translatable": false,
+        "use_uuid": true,
+        "options": [
+          {
+            "value": "upcoming",
+            "name": "Upcoming"
+          },
+          {
+            "value": "available",
+            "name": "Available"
+          },
+          {
+            "value": "sold_out",
+            "name": "Sold Out"
+          },
+          {
+            "value": "cancelled",
+            "name": "Cancelled"
+          },
+          {
+            "value": "past",
+            "name": "Past"
+          }
+        ],
+        "default_value": "upcoming"
+      },
+      "open_in_new_tab": {
+        "type": "boolean",
+        "pos": 9,
+        "translatable": false
+      },
+      "venue": {
+        "type": "text",
+        "translatable": true,
+        "description": "Sala o teatro.",
+        "pos": 10
+      },
+      "performers": {
+        "type": "text",
+        "translatable": true,
+        "description": "Con quién toca, p. ej. \"Mar Morán, soprano\".",
+        "pos": 11
+      },
+      "role": {
+        "type": "text",
+        "translatable": true,
+        "description": "Rol de Belén, p. ej. \"Pianista\".",
+        "pos": 12
+      },
+      "end_date": {
+        "type": "datetime",
+        "translatable": false,
+        "disable_time": false,
+        "description": "Último día (producciones con varias funciones). Vacío si es un solo día.",
+        "pos": 13
+      },
+      "event_type": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "concert",
+        "options": [
+          {
+            "name": "Concierto",
+            "value": "concert"
+          },
+          {
+            "name": "Recital",
+            "value": "recital"
+          },
+          {
+            "name": "Producción escénica (ópera, zarzuela)",
+            "value": "production"
+          },
+          {
+            "name": "Otro (conferencia, clase…)",
+            "value": "other"
+          }
+        ],
+        "description": "Define el tipo en los datos estructurados: concierto y recital = MusicEvent; producción = TheaterEvent.",
+        "pos": 14
+      },
+      "organizer": {
+        "type": "text",
+        "translatable": true,
+        "description": "Organiza o colabora, p. ej. \"Ayuntamiento de Oviedo\".",
+        "pos": 15
+      },
+      "hide_until_announced": {
+        "type": "boolean",
+        "default_value": false,
+        "description": "Ocultar hasta el anuncio oficial: no sale en la web, ni en la home, ni en los datos estructurados.",
+        "pos": 16
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "component": {
+    "name": "contact_page",
+    "display_name": "Contact Page",
+    "component_group_name": "Pages",
+    "is_root": true,
+    "is_nestable": false,
+    "schema": {
+      "title": {
+        "type": "text",
+        "pos": 1,
+        "default_value": "Contact & Press",
+        "translatable": true
+      },
+      "subtitle": {
+        "type": "textarea",
+        "pos": 2,
+        "translatable": true
+      },
+      "featured_image": {
+        "type": "asset",
+        "pos": 3,
+        "filetypes": [
+          "images"
+        ],
+        "description": "Featured editorial image displayed on the contact page."
+      },
+      "quote": {
+        "type": "textarea",
+        "pos": 4,
+        "translatable": true,
+        "description": "Short quote or statement displayed alongside contact details."
+      },
+      "management_email": {
+        "type": "text",
+        "pos": 5,
+        "default_value": "management@example.com"
+      },
+      "press_email": {
+        "type": "text",
+        "pos": 6,
+        "default_value": "press@example.com"
+      },
+      "downloads": {
+        "type": "bloks",
+        "pos": 7,
+        "restrict_components": true,
+        "component_whitelist": [
+          "download_item"
+        ]
+      },
+      "seo": {
+        "type": "bloks",
+        "restrict_components": true,
+        "component_whitelist": [
+          "seo"
+        ],
+        "maximum": 1,
+        "pos": 8
+      },
+      "sections": {
+        "type": "bloks",
+        "restrict_components": true,
+        "component_whitelist": [
+          "audience_split",
+          "cta_section",
+          "press_quote"
+        ],
+        "pos": 9
+      },
+      "email_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Etiqueta sobre el email, p. ej. \"Email\".",
+        "pos": 10
+      }
+    }
+  }
+}

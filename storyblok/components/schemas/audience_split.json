@@ -1,0 +1,77 @@
+{
+  "component": {
+    "name": "audience_split",
+    "display_name": "Audience Split",
+    "description": "Contacto a dos voces: dos columnas (teatros y producciones / cantantes).",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 0
+      },
+      "left_title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 1
+      },
+      "left_text": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 2
+      },
+      "left_link_label": {
+        "type": "text",
+        "translatable": true,
+        "pos": 3
+      },
+      "left_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 4
+      },
+      "right_title": {
+        "type": "text",
+        "translatable": true,
+        "pos": 5
+      },
+      "right_text": {
+        "type": "textarea",
+        "translatable": true,
+        "pos": 6
+      },
+      "right_link_label": {
+        "type": "text",
+        "translatable": true,
+        "pos": 7
+      },
+      "right_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 8
+      },
+      "theme": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "night",
+        "options": [
+          {
+            "name": "Verde noche",
+            "value": "night"
+          },
+          {
+            "name": "Hueso",
+            "value": "light"
+          }
+        ],
+        "pos": 9
+      }
+    }
+  }
+}

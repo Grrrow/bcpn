@@ -1,0 +1,24 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+const { blok } = Astro.props;
+const items = [...(blok.items || [])].sort((a: any, b: any) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+---
+<section {...storyblokEditable(blok)} class:list={['milestones', { 'on-night': blok.theme === 'dark' }]}>
+  <div class="wrap milestones__grid">
+    <header>
+      {blok.title && <h2 class="h2">{blok.title}</h2>}
+      {blok.subtitle && <p class="milestones__sub">{blok.subtitle}</p>}
+    </header>
+    <ol class="rule-list" role="list">
+      {items.map((i: any) => <StoryblokComponent blok={i} />)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .milestones { padding: var(--stack) 0; }
+  .milestones__grid { display: grid; gap: 28px; }
+  .milestones__sub { margin-top: 14px; color: var(--on-surface-variant); max-width: 36ch; }
+  @media (min-width: 1100px) { .milestones__grid { grid-template-columns: 4fr 8fr; gap: 64px; } }
+</style>

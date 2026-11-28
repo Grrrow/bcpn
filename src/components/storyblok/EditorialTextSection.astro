@@ -1,0 +1,96 @@
+---
+import { storyblokEditable, renderRichText } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+
+const { blok } = Astro.props;
+const html = blok.text ? renderRichText(blok.text) : '';
+const variant = blok.variant || 'default';
+const Tag = (blok.heading_level || 'h2') as any;
+const space = { none: '0', small: 'calc(var(--stack) * .5)', medium: 'calc(var(--stack) * .75)', large: 'var(--stack)' } as Record<string, string>;
+const credits = blok.credits || [];
+const hasImage = Boolean(blok.image?.filename);
+const style = `--pt:${space[blok.spacing_top || 'large']};--pb:${space[blok.spacing_bottom || 'large']}`;
+---
+{variant === 'statement' ? (
+  <section {...storyblokEditable(blok)} class:list={['statement', { 'statement--media': hasImage }]} style={style}>
+    <div class="wrap statement__grid">
+      <div class="statement__main">
+        {blok.title && <Tag class="statement__label">{blok.title}</Tag>}
+        <div class="statement__text" set:html={html} />
+      </div>
+      {hasImage && (
+        <figure class="statement__media">
+          <StoryblokImage
+            image={blok.image}
+            alt={blok.image_alt || blok.image?.alt || ''}
+            ratio={4 / 5}
+            widths={[360, 540, 720, 960]}
+            sizes="(min-width: 1100px) 34vw, calc(100vw - 40px)"
+            class="statement__img"
+          />
+          {blok.image_caption && <figcaption>{blok.image_caption}</figcaption>}
+        </figure>
+      )}
+      {(credits.length > 0 || blok.footnote) && (
+        <div class="statement__credits">
+          {credits.length > 0 && (
+            <ul class="statement__list" role="list">
+              {credits.map((c: any) => <StoryblokComponent blok={c} />)}
+            </ul>
+          )}
+          {blok.footnote && <p class="statement__foot">{blok.footnote}</p>}
+        </div>
+      )}
+    </div>
+  </section>
+) : (
+  <section {...storyblokEditable(blok)} class:list={['etext', `etext--${blok.alignment || 'left'}`]} style={style}>
+    <div class="wrap etext__grid">
+      {(blok.eyebrow || blok.title) && (
+        <header class="etext__head">
+          {blok.eyebrow && <p class="lead">{blok.eyebrow}</p>}
+          {blok.title && <Tag class="h2">{blok.title}</Tag>}
+        </header>
+      )}
+      {html && <div class="prose etext__body" set:html={html} />}
+    </div>
+  </section>
+)}
+
+<style>
+  .statement, .etext { padding: var(--pt) 0 var(--pb); }
+  .statement__grid { display: grid; gap: 40px; }
+  .statement__main { display: grid; gap: 24px; }
+  .statement__label { font: 500 .95rem/1.4 var(--sans); color: var(--on-surface-variant); }
+  .statement__media :global(img) { width: 100%; height: auto; background: var(--placeholder); }
+  .statement__media figcaption { margin-top: 10px; font-size: .85rem; color: var(--on-surface-variant); }
+  .statement__list { list-style: none; border-top: 1px solid var(--on-background); display: grid; column-gap: 40px; }
+  .statement__foot { margin-top: 22px; max-width: 52ch; font: italic 400 clamp(1.1rem, .6vw + 1rem, 1.35rem)/1.4 var(--serif); color: var(--secondary); }
+  @media (min-width: 640px) { .statement__list { grid-template-columns: 1fr 1fr; } }
+  .statement__text :global(p) {
+    font: 400 clamp(1.6rem, 2.6vw + .8rem, 3.1rem)/1.25 var(--serif);
+    max-width: 24ch; letter-spacing: -.01em;
+  }
+  .statement__text :global(em), .statement__text :global(i) { color: var(--primary); }
+  @media (min-width: 1100px) {
+    .statement__main { grid-template-columns: 3fr 9fr; gap: 0 24px; }
+    .statement__credits { margin-left: 25%; }
+    /* Con foto: foto vertical a la izquierda (5 col.) y frase + créditos a la derecha (7 col.) */
+    .statement--media .statement__grid { grid-template-columns: 5fr 7fr; gap: 0 80px; align-items: start; }
+    .statement--media .statement__media { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-h) + 24px); }
+    .statement--media .statement__main { grid-column: 2; grid-template-columns: 1fr; gap: 28px; padding-top: 8px; }
+    .statement--media .statement__credits { grid-column: 2; margin: 56px 0 0; }
+    .statement--media .statement__text :global(p) { font-size: clamp(1.8rem, 1.6vw + 1rem, 2.9rem); }
+  }
+
+  .etext__grid { display: grid; gap: 28px; }
+  .etext__head .lead { margin-bottom: 10px; }
+  .etext--center .etext__grid { justify-items: center; text-align: center; }
+  .etext__body { font-size: 1.0625rem; }
+  .etext__body :global(p:first-child) { font: 400 clamp(1.3rem, .8vw + 1.05rem, 1.6rem)/1.45 var(--serif); }
+  @media (min-width: 1100px) {
+    .etext--left .etext__grid { grid-template-columns: 4fr 8fr; gap: 64px; align-items: start; }
+    .etext--left .etext__head { position: sticky; top: 32px; }
+  }
+</style>

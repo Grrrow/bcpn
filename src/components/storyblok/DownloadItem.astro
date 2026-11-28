@@ -1,0 +1,14 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+const { blok } = Astro.props;
+const url = typeof blok.file === 'object' ? blok.file?.filename : blok.file;
+---
+{url && (
+  <a {...storyblokEditable(blok)} class="download" href={url} download>
+    <span>{blok.title}</span><span aria-hidden="true">↓</span>
+  </a>
+)}
+<style>
+  .download { display: flex; justify-content: space-between; padding: 20px 0; font: 400 1.35rem/1.2 var(--serif); color: var(--on-background); text-decoration: none; }
+  .download:hover { color: var(--primary); }
+</style>

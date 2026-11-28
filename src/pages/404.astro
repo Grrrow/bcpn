@@ -1,0 +1,40 @@
+---
+/**
+ * Página 404. Los textos salen de Global config → Textos de interfaz (es/en),
+ * con el diccionario de src/i18n/ui.ts solo como red de seguridad. Nunca se indexa.
+ */
+import { useStoryblokApi } from '@storyblok/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { setInterfaceTexts, useTranslations } from '../i18n/ui';
+import { defaultLocale } from '../i18n/config';
+
+const draft = (import.meta.env as any).STORYBLOK_DRAFT === true || (import.meta.env as any).STORYBLOK_DRAFT === 'true' || import.meta.env.DEV;
+const api = useStoryblokApi();
+const load = (language: string) =>
+  api.get('cdn/stories/global-config', { version: draft ? 'draft' : 'published', language })
+    .then((r: any) => r.data.story.content).catch(() => ({}));
+const [config, configEn] = await Promise.all([load('default'), load('en')]);
+setInterfaceTexts(defaultLocale, config?.interface_texts?.[0]);
+setInterfaceTexts('en', configEn?.interface_texts?.[0]);
+const t = useTranslations(defaultLocale);
+const tEn = useTranslations('en');
+---
+<BaseLayout locale={defaultLocale} currentPath="/404/" globalConfig={config} seo={{ title: t('notFound.title'), noindex: true, nofollow: true }}>
+  <section class="nf wrap">
+    <h1>{t('notFound.title')}</h1>
+    <p>{t('notFound.text')}</p>
+    <p><a class="btn" href="/">{t('notFound.link')}</a></p>
+    <div class="nf__en" lang="en">
+      <p class="lead">{tEn('notFound.title')}</p>
+      <p>{tEn('notFound.text')} <a href="/en/">{tEn('notFound.link')}</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { padding-top: calc(var(--header-h) + 96px); padding-bottom: var(--stack); }
+  .nf h1 { font: 400 clamp(2.8rem, 6vw + 1rem, 6rem)/.95 var(--serif); letter-spacing: -.03em; max-width: 14ch; }
+  .nf > p { margin-top: 24px; max-width: 48ch; color: var(--on-surface-variant); }
+  .nf__en { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--rule); max-width: 52ch; }
+  .nf__en p + p { margin-top: 8px; color: var(--on-surface-variant); }
+</style>

@@ -1,0 +1,59 @@
+{
+  "component": {
+    "name": "press_quote",
+    "display_name": "Press Quote",
+    "component_group_name": "Sections",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "quote": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Cita literal, sin comillas (se añaden al pintar).",
+        "pos": 0
+      },
+      "source": {
+        "type": "text",
+        "translatable": true,
+        "description": "Autor de la cita (persona).",
+        "pos": 1
+      },
+      "outlet": {
+        "type": "text",
+        "translatable": true,
+        "description": "Medio o institución.",
+        "pos": 2
+      },
+      "date_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Fecha visible, p. ej. \"7 dic. 2025\".",
+        "pos": 3
+      },
+      "link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "description": "Enlace a la fuente original.",
+        "pos": 4
+      },
+      "variant": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "inline",
+        "options": [
+          {
+            "name": "En línea",
+            "value": "inline"
+          },
+          {
+            "name": "Banda destacada",
+            "value": "band"
+          }
+        ],
+        "pos": 5
+      }
+    }
+  }
+}

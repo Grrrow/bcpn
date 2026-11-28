@@ -1,0 +1,20 @@
+{
+  "component": {
+    "name": "hero_section",
+    "display_name": "Hero Section",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "title": {
+        "type": "text",
+        "pos": 0,
+        "translatable": true
+      },
+      "description": {
+        "type": "textarea",
+        "pos": 1,
+        "translatable": true
+      }
+    }
+  }
+}

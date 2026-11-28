@@ -1,0 +1,76 @@
+---
+import type { LocaleCode } from '../../i18n/config';
+import { getLocalizedPath } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+export interface Props {
+  locale: LocaleCode;
+  currentPath?: string;
+  globalConfig?: any;
+  alternates?: { href: string; hreflang: string }[];
+}
+
+const { locale, globalConfig } = Astro.props;
+const t = useTranslations(locale);
+const footer = globalConfig?.footer?.[0] || {};
+const identity = globalConfig?.site_identity?.[0] || {};
+const siteName = identity.site_name || '';
+const places = footer.places_text || '';
+const tagline = footer.footer_text || identity.site_tagline || '';
+const social = (globalConfig?.social_profiles || []).filter((p: any) => p.url);
+const legal = (footer.legal_links || []).filter((l: any) => l.component === 'navigation_item');
+const nav = (footer.navigation?.length ? footer.navigation : globalConfig?.header?.[0]?.navigation) || [];
+const copyright = footer.copyright_text || `© ${new Date().getFullYear()} ${siteName}`;
+const resolve = (link: any) => {
+  const raw = linkHref(link) || '/';
+  return isExternal(raw) ? raw : getLocalizedPath(raw, locale);
+};
+---
+<footer class="site-footer on-night">
+  <div class="wrap">
+    <div class="site-footer__top">
+      <p class="site-footer__name">{siteName}{tagline && <span>, {tagline}</span>}</p>
+      {places && <p class="site-footer__places">{places}</p>}
+    </div>
+    <div class="site-footer__bottom">
+      {nav.length > 0 && (
+        <nav aria-label={t('nav.main')}>
+          <ul role="list">
+            {nav.map((item: any) => <li><a href={resolve(item.link)}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      {social.length > 0 && (
+        <ul role="list" class="site-footer__social" aria-label={t('footer.social')}>
+          {social.map((p: any) => (
+            <li><a href={p.url} rel="me noopener" target="_blank">{p.label || p.platform}</a></li>
+          ))}
+        </ul>
+      )}
+      <p class="site-footer__legal">
+        <span>{copyright}</span>
+        {legal.map((l: any) => <a href={resolve(l.link)}>{l.label}</a>)}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding: 72px 0 40px; font-size: .88rem; color: var(--inverse-muted); }
+  :global(main:has(.audience-split:last-child)) + .site-footer { padding-top: 0; }
+  .site-footer__top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    padding-top: 22px; border-top: 1px solid var(--inverse-rule);
+  }
+  .site-footer__name { color: var(--inverse-on-surface); }
+  .site-footer__name span { color: var(--inverse-muted); }
+  .site-footer__bottom { display: grid; gap: 18px; margin-top: 28px; }
+  .site-footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .site-footer a { color: var(--inverse-on-surface); text-decoration: none; display: inline-block; padding: 6px 0; }
+  .site-footer a:hover { color: var(--inverse-accent); text-decoration: underline; }
+  .site-footer__legal { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; }
+  @media (min-width: 1100px) {
+    .site-footer__bottom { grid-template-columns: 1fr auto auto; align-items: center; gap: 48px; }
+  }
+</style>

@@ -1,0 +1,97 @@
+{
+  "component": {
+    "name": "production_card",
+    "display_name": "Production Card",
+    "description": "Fila tipográfica de una producción: obra en cursiva, rol en nogal y teatro/ciudad.",
+    "component_group_name": "Content Items",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "work": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de la obra (se pinta en Bodoni cursiva).",
+        "pos": 0
+      },
+      "composer": {
+        "type": "text",
+        "translatable": true,
+        "description": "Compositor, p. ej. \"Donizetti\".",
+        "pos": 1
+      },
+      "role": {
+        "type": "text",
+        "translatable": true,
+        "description": "Rol de Belén, p. ej. \"Maestra repetidora\".",
+        "pos": 2
+      },
+      "venue": {
+        "type": "text",
+        "translatable": true,
+        "description": "Teatro, sala o festival.",
+        "pos": 3
+      },
+      "city": {
+        "type": "text",
+        "translatable": true,
+        "pos": 4
+      },
+      "conductor": {
+        "type": "text",
+        "translatable": false,
+        "description": "Director/a musical (solo el nombre).",
+        "pos": 5
+      },
+      "notes": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Línea opcional, p. ej. \"Con Mar Morán, soprano\".",
+        "pos": 6
+      },
+      "year_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Año o temporada visible.",
+        "pos": 7
+      },
+      "sort_year": {
+        "type": "number",
+        "description": "Año para ordenar (más reciente primero).",
+        "pos": 8
+      },
+      "image": {
+        "type": "asset",
+        "filetypes": [
+          "images"
+        ],
+        "pos": 9
+      },
+      "image_alt": {
+        "type": "text",
+        "translatable": true,
+        "pos": 10
+      },
+      "link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 11
+      },
+      "video_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "description": "Vídeo de esta obra o programa (YouTube).",
+        "pos": 12
+      },
+      "video_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Texto del enlace, p. ej. \"Ver vídeo\".",
+        "pos": 13
+      }
+    }
+  }
+}

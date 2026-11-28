@@ -1,0 +1,91 @@
+{
+  "component": {
+    "name": "home_hero_section",
+    "display_name": "Home Hero Section",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "eyebrow": {
+        "type": "text",
+        "pos": 0,
+        "translatable": true
+      },
+      "title": {
+        "type": "text",
+        "pos": 1,
+        "translatable": true
+      },
+      "description": {
+        "type": "textarea",
+        "pos": 2,
+        "translatable": true
+      },
+      "cta_text": {
+        "type": "text",
+        "pos": 3,
+        "translatable": true
+      },
+      "cta_link": {
+        "type": "multilink",
+        "pos": 4,
+        "translatable": false
+      },
+      "image": {
+        "type": "asset",
+        "pos": 5,
+        "translatable": false
+      },
+      "image_alt": {
+        "type": "text",
+        "pos": 6,
+        "translatable": true
+      },
+      "subtitle": {
+        "type": "text",
+        "translatable": true,
+        "description": "Línea en Bodoni cursiva bajo el nombre, p. ej. \"pianista y répétiteur\".",
+        "pos": 7
+      },
+      "secondary_cta_text": {
+        "type": "text",
+        "translatable": true,
+        "pos": 8
+      },
+      "secondary_cta_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "pos": 9
+      },
+      "image_position": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "right_full",
+        "options": [
+          {
+            "name": "Derecha a toda altura",
+            "value": "right_full"
+          },
+          {
+            "name": "Arriba",
+            "value": "top"
+          }
+        ],
+        "pos": 10
+      },
+      "object_position": {
+        "type": "text",
+        "translatable": false,
+        "description": "Encuadre de la foto (CSS object-position), p. ej. \"62% 40%\".",
+        "pos": 11
+      },
+      "is_lcp": {
+        "type": "boolean",
+        "default_value": true,
+        "description": "Es la imagen principal de la página (carga prioritaria).",
+        "pos": 12
+      }
+    }
+  }
+}

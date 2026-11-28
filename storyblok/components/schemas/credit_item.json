@@ -1,0 +1,24 @@
+{
+  "component": {
+    "name": "credit_item",
+    "display_name": "Credit Item",
+    "description": "Línea de créditos: un teatro o festival y su ciudad.",
+    "component_group_name": "Content Items",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "name": {
+        "type": "text",
+        "translatable": true,
+        "description": "Teatro, festival o institución.",
+        "pos": 0
+      },
+      "detail": {
+        "type": "text",
+        "translatable": true,
+        "description": "Ciudad u otro dato breve.",
+        "pos": 1
+      }
+    }
+  }
+}

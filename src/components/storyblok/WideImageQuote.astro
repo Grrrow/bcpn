@@ -1,0 +1,59 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+
+const { blok } = Astro.props;
+const pos = blok.object_position || '50% 50%';
+const posMobile = blok.object_position_mobile || pos;
+const side = blok.caption_position === 'right' ? 'right' : 'left';
+---
+<!--
+  Banda a sangre. En escritorio la frase va sobre la zona oscura de la foto (izquierda o derecha,
+  según el editor) con un velo para el contraste. En móvil la foto va limpia y la frase debajo,
+  sobre verde noche, para no tapar a nadie en un encuadre estrecho.
+-->
+<figure {...storyblokEditable(blok)} class:list={['wide', `wide--${side}`]} style={`--pos:${pos};--pos-m:${posMobile}`}>
+  <div class="wide__frame">
+    {blok.image?.filename && (
+      <StoryblokImage
+        image={blok.image}
+        alt={blok.image_alt || blok.image?.alt || ''}
+        widths={[640, 960, 1440, 1920, 2560]}
+        sizes="100vw"
+        class="wide__img"
+      />
+    )}
+  </div>
+  {(blok.quote || blok.credit) && (
+    <figcaption class="wide__caption">
+      {blok.quote && <span class="wide__quote">{blok.quote}</span>}
+      {blok.credit && <small>{blok.credit}</small>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .wide { position: relative; background: var(--inverse-surface); color: var(--background); }
+  .wide__frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #111; }
+  .wide :global(picture), .wide :global(.wide__img) { width: 100%; height: 100%; }
+  .wide :global(.wide__img) { object-fit: cover; object-position: var(--pos-m); }
+  .wide__caption { padding: 28px var(--mx) 40px; }
+  .wide__quote { display: block; font: italic 400 clamp(1.7rem, 3vw + .6rem, 3.4rem)/1.15 var(--serif); max-width: 22ch; }
+  .wide__caption small { display: block; margin-top: 14px; font: 500 .85rem/1.4 var(--sans); color: var(--inverse-on-surface); }
+
+  @media (min-width: 768px) {
+    .wide__frame { aspect-ratio: auto; height: min(88svh, 900px); min-height: 520px; }
+    .wide :global(.wide__img) { object-position: var(--pos); }
+    .wide__frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+    .wide--left .wide__frame::after { background: linear-gradient(to top right, rgba(14, 18, 15, .78), rgba(14, 18, 15, 0) 55%); }
+    .wide--right .wide__frame::after { background: linear-gradient(to top left, rgba(14, 18, 15, .78), rgba(14, 18, 15, 0) 55%); }
+    .wide__caption {
+      position: absolute; z-index: 1; bottom: 48px; padding: 0;
+      max-width: min(30ch, 40vw); color: #fff;
+      text-shadow: 0 1px 24px rgba(0, 0, 0, .45);
+    }
+    .wide--left .wide__caption { left: var(--mx); }
+    .wide--right .wide__caption { right: var(--mx); text-align: right; }
+    .wide__caption small { color: #fff; }
+  }
+</style>

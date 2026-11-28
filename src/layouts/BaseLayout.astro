@@ -1,0 +1,71 @@
+---
+import SeoHead from '../components/seo/SeoHead.astro';
+import Header from '../components/global/Header.astro';
+import Footer from '../components/global/Footer.astro';
+import Analytics from '@vercel/analytics/astro';
+import type { LocaleCode } from '../i18n/config';
+import { useTranslations } from '../i18n/ui';
+import { generatePersonSchema, generateWebSiteSchema, graph } from '../utils/schema';
+import '../styles/global.css';
+
+export interface Props {
+  locale: LocaleCode;
+  currentPath: string;
+  seo?: any;
+  globalConfig?: any;
+  alternates?: { href: string; hreflang: string }[];
+  jsonLd?: string;
+  storyComponent?: string;
+  isHome?: boolean;
+}
+
+const { locale, currentPath, seo = {}, globalConfig = {}, alternates = [], jsonLd, isHome = false } = Astro.props;
+const t = useTranslations(locale);
+
+const identity = globalConfig?.site_identity?.[0] || {};
+const siteName = identity.site_name || '';
+const sameAs = (globalConfig?.social_profiles || [])
+  .map((p: any) => p.url)
+  .filter((u: string) => typeof u === 'string' && /^https?:/.test(u));
+
+const person = generatePersonSchema({
+  name: identity.person_name || siteName,
+  locale,
+  description: identity.short_bio || seo.description,
+  image: identity.default_og_image?.filename,
+  jobTitle: identity.person_job_title,
+  sameAs,
+  identity,
+});
+const structured = jsonLd || graph([generateWebSiteSchema(siteName, locale), person]);
+
+// La analítica de Vercel solo se incluye en los builds de Vercel (en local daría 404)
+const withAnalytics = Boolean(process.env.VERCEL);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F4F3EE" />
+    {/* Favicon: el de Global config → Site Identity si existe; si no, el del proyecto */}
+    {identity.favicon?.filename
+      ? <link rel="icon" href={identity.favicon.filename} />
+      : <link rel="icon" type="image/svg+xml" href="/favicon.svg" />}
+    <link rel="preload" href="/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://a.storyblok.com" />
+    <meta name="generator" content={Astro.generator} />
+    <SeoHead {...seo} siteName={siteName} locale={locale} alternates={alternates} jsonLd={structured} />
+    {withAnalytics && <Analytics />}
+  </head>
+  <body class={isHome ? 'is-home' : 'is-inner'}>
+    <a class="skip-link" href="#contenido">{t('nav.skip')}</a>
+    <Header locale={locale} currentPath={currentPath} globalConfig={globalConfig} alternates={alternates} overlay={isHome} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer locale={locale} currentPath={currentPath} globalConfig={globalConfig} alternates={alternates} />
+  </body>
+</html>

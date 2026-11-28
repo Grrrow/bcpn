@@ -1,0 +1,120 @@
+---
+/**
+ * Galería editorial v3.
+ * - "editorial" (por defecto): la primera foto a todo el ancho y después pares desiguales
+ *   (7 + 4 y 4 + 6 columnas) con un desfase vertical, como las páginas de un programa de mano.
+ *   Recortes fijos en el servidor (16:9 la de apertura, 3:2 horizontales, 4:5 verticales),
+ *   pies numerados con título y crédito.
+ * - "mosaic" y "grid" se mantienen por compatibilidad.
+ */
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+import { getLocaleFromUrl } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { assetMeta } from '../../utils/storyblok';
+import { getStoryblokImageDimensions } from '../../utils/storyblok-image';
+
+const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const layout = blok.layout || 'editorial';
+const images = (blok.images || []).filter((i: any) => i?.filename);
+const full = (src: string) => `${src.split('/m/')[0]}/m/2400x0/filters:format(webp):quality(80)`;
+const id = (blok.title || 'galeria').toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+
+const isPortrait = (img: any) => {
+  const d = getStoryblokImageDimensions(img.filename);
+  return d ? d.height > d.width : false;
+};
+// Solo una horizontal puede abrir a todo el ancho
+const hasLead = layout === 'editorial' && images.length > 0 && !isPortrait(images[0]);
+
+const items = images.map((img: any, i: number) => {
+  const portrait = isPortrait(img);
+  let slot = 'pair';
+  let ratio: number | undefined = undefined;
+  if (layout === 'editorial') {
+    if (i === 0 && hasLead) { slot = 'lead'; ratio = 16 / 9; }
+    else {
+      const k = i - (hasLead ? 1 : 0);
+      const pair = Math.floor(k / 2);
+      const second = k % 2 === 1;
+      const total = images.length - (hasLead ? 1 : 0);
+      const alone = !second && k === total - 1;
+      slot = alone ? 'solo' : `p${pair % 2}${second ? 'b' : 'a'}`;
+      ratio = portrait ? 4 / 5 : 3 / 2;
+    }
+  }
+  const sizes = slot === 'lead' ? '(min-width: 1320px) 1192px, calc(100vw - 40px)' : '(min-width: 1100px) 55vw, calc(100vw - 40px)';
+  return { img, m: assetMeta(img, locale), portrait, slot, ratio, sizes };
+});
+---
+<section {...storyblokEditable(blok)} class:list={['gallery', `gallery--${layout}`]} aria-labelledby={blok.title ? `${id}-t` : undefined}>
+  <div class="wrap">
+    {(blok.title || blok.description) && (
+      <header class="gallery__head">
+        {blok.title && <h2 class="h2" id={`${id}-t`}>{blok.title}</h2>}
+        {blok.description && <p class="gallery__desc">{blok.description}</p>}
+      </header>
+    )}
+    <ul class:list={['gallery__grid', `gallery__grid--${layout}`]} role="list">
+      {items.map(({ img, m, portrait, slot, ratio, sizes }: any) => (
+        <li class:list={['gallery__item', `gallery__item--${slot}`, { 'is-portrait': portrait }]}>
+          <figure>
+            <a href={full(img.filename)} class="gallery__link">
+              <StoryblokImage image={img} alt={m.alt} ratio={ratio} widths={[400, 640, 960, 1280, 1600]} sizes={sizes} class="gallery__img" />
+            </a>
+            <figcaption>
+              <span class="gallery__cap">
+                {m.title && <span class="gallery__title">{m.title}</span>}
+                {m.credit && <small>{t('photo.credit')}: {m.credit}</small>}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .gallery { padding-bottom: var(--stack); }
+  .gallery__head { display: grid; gap: 14px; margin-bottom: 40px; padding-top: 28px; border-top: 1px solid var(--on-background); }
+  .gallery__desc { color: var(--on-surface-variant); max-width: 56ch; }
+  .gallery__grid { list-style: none; display: grid; gap: 40px 24px; }
+  .gallery__item :global(img) { width: 100%; height: auto; background: var(--placeholder); }
+  .gallery__link { display: block; overflow: hidden; }
+  .gallery__link :global(img) { transition: opacity .3s ease; }
+  .gallery__link:hover :global(img) { opacity: .9; }
+  .gallery figcaption { margin-top: 10px; font-size: .85rem; }
+  .gallery__cap { display: grid; gap: 2px; }
+  .gallery__title { font: italic 400 1rem/1.3 var(--serif); color: var(--on-surface-variant); }
+  .gallery figcaption small { color: var(--on-surface-variant); font-size: .82rem; }
+
+  /* Editorial en móvil: una columna con ritmo (las pares, metidas hacia dentro) */
+  .gallery__grid--editorial { gap: 48px; }
+  .gallery__grid--editorial .gallery__item--p0b,
+  .gallery__grid--editorial .gallery__item--p1a,
+  .gallery__grid--editorial .gallery__item--solo { margin-left: 16%; }
+  .gallery__grid--editorial .is-portrait:not(.gallery__item--lead) { margin-right: 10%; }
+
+  @media (min-width: 768px) {
+    .gallery__head { grid-template-columns: 5fr 7fr; align-items: end; gap: 64px; }
+    .gallery__grid--grid, .gallery__grid--mosaic { grid-template-columns: repeat(2, 1fr); align-items: start; }
+    .gallery__grid--editorial { grid-template-columns: repeat(12, 1fr); gap: 72px 24px; align-items: start; }
+    .gallery__grid--editorial .gallery__item { margin: 0; }
+    .gallery__item--lead { grid-column: 1 / -1; }
+    .gallery__item--p0a { grid-column: 1 / span 7; }
+    .gallery__item--p0b { grid-column: 8 / span 5; margin-top: 18% !important; }
+    .gallery__item--p1a { grid-column: 1 / span 5; margin-top: 18% !important; }
+    .gallery__item--p1b { grid-column: 6 / span 7; }
+    .gallery__item--solo { grid-column: 3 / span 8; }
+    .gallery__item--solo.is-portrait { grid-column: 5 / span 4; }
+  }
+  @media (min-width: 1100px) {
+    .gallery__grid--editorial { gap: 96px 32px; }
+    .gallery__grid--mosaic { grid-template-columns: repeat(12, 1fr); gap: 64px 32px; }
+    .gallery__grid--mosaic .gallery__item { grid-column: span 7; }
+    .gallery__grid--mosaic .gallery__item.is-portrait { grid-column: span 5; }
+  }
+</style>

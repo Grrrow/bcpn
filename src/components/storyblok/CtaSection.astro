@@ -1,0 +1,41 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import { getLocaleFromUrl, getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const resolve = (l: any) => {
+  const raw = linkHref(l);
+  return raw && !isExternal(raw) && !raw.startsWith('mailto:') ? getLocalizedPath(raw, locale) : raw;
+};
+const theme = blok.theme || 'light';
+const primary = resolve(blok.primary_link);
+const secondary = resolve(blok.secondary_link);
+---
+<section {...storyblokEditable(blok)} class:list={['cta', `cta--${theme}`, { 'on-night': theme === 'night' }]}>
+  <div class="wrap cta__grid">
+    <div>
+      {blok.eyebrow && <p class="lead">{blok.eyebrow}</p>}
+      {blok.title && <h2 class="h2">{blok.title}</h2>}
+    </div>
+    <div>
+      {blok.description && <p class="cta__desc">{blok.description}</p>}
+      <p class="cta__actions">
+        {blok.primary_label && primary && <a class:list={['btn', { 'btn--light': theme === 'night' }]} href={primary}>{blok.primary_label}</a>}
+        {blok.secondary_label && secondary && <a class="text-link" href={secondary}>{blok.secondary_label}</a>}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { padding: var(--stack) 0; border-top: 1px solid var(--rule); }
+  .cta--mist { background: var(--surface-container-low); border-top: 0; }
+  .cta--night { border-top: 0; }
+  .cta__grid { display: grid; gap: 24px; }
+  .cta__desc { max-width: 46ch; color: var(--on-surface-variant); }
+  .cta--night .cta__desc { color: var(--inverse-on-surface); }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 22px; }
+  @media (min-width: 1100px) { .cta__grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: end; } }
+</style>

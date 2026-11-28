@@ -1,0 +1,106 @@
+---
+/**
+ * Vídeo de YouTube con fachada ligera.
+ * - Hasta el clic solo hay una miniatura (<img> lazy) y un botón: ni iframe ni JS de YouTube.
+ * - Al hacer clic se carga el reproductor de youtube-nocookie.com con autoplay.
+ * - Sin JS, el botón es un enlace normal a YouTube.
+ * - Emite JSON-LD VideoObject si hay fecha de publicación.
+ */
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokImage from '../media/StoryblokImage.astro';
+import { getLocaleFromUrl } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { graph, PERSON_ID } from '../../utils/schema';
+
+const { blok, headingLevel = 'h3' } = Astro.props;
+const t = useTranslations(getLocaleFromUrl(Astro.url));
+const url = String(blok.video_url || '').trim();
+const id = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|v\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1];
+const Tag = headingLevel as any;
+const watchUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
+const ytThumb = id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+const label = `${t('video.play')}: ${blok.title || ''}`;
+
+const toIsoDuration = (d: string) => {
+  const p = String(d || '').split(':').map(Number);
+  if (!p.length || p.some(isNaN)) return undefined;
+  const [h, m, s] = p.length === 3 ? p : [0, p[0] || 0, p[1] || 0];
+  return `PT${h ? `${h}H` : ''}${m}M${s}S`;
+};
+const ld = id && blok.upload_date
+  ? graph([{
+      '@type': 'VideoObject',
+      name: blok.title,
+      description: blok.description || blok.title,
+      thumbnailUrl: [ytThumb],
+      uploadDate: blok.upload_date,
+      ...(blok.duration && { duration: toIsoDuration(blok.duration) }),
+      embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
+      contentUrl: watchUrl,
+      contributor: { '@id': PERSON_ID() },
+    }])
+  : '';
+---
+{id && (
+  <article {...storyblokEditable(blok)} class="video">
+    <div class="video__frame" data-yt={id} data-title={blok.title || ''}>
+      <a class="video__play" href={watchUrl} aria-label={label} target="_blank" rel="noopener">
+        {blok.thumbnail?.filename ? (
+          <StoryblokImage image={blok.thumbnail} alt="" ratio={16 / 9} widths={[480, 720, 960]} sizes="(min-width: 768px) 50vw, 100vw" class="video__thumb" />
+        ) : (
+          <img class="video__thumb" src={ytThumb} alt="" width="480" height="360" loading="lazy" decoding="async" />
+        )}
+        <span class="video__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+        {blok.duration && <span class="video__dur">{blok.duration}</span>}
+      </a>
+    </div>
+    <div class="video__body">
+      <Tag class="video__title">{blok.title}</Tag>
+      {blok.performers && <p class="video__who">{blok.performers}</p>}
+      {(blok.description || blok.date_label) && (
+        <p class="video__desc">{blok.description}{blok.date_label && <span> · {blok.date_label}</span>}</p>
+      )}
+    </div>
+    {ld && <script type="application/ld+json" set:html={ld} />}
+  </article>
+)}
+
+<script>
+  // Sustituye la fachada por el reproductor solo cuando se pide (una vez por vídeo)
+  document.querySelectorAll<HTMLElement>('.video__frame[data-yt]').forEach((frame) => {
+    const a = frame.querySelector('a');
+    a?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.yt}?autoplay=1&rel=0`;
+      iframe.title = frame.dataset.title || 'YouTube';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .video { display: grid; gap: 16px; align-content: start; }
+  .video__frame { position: relative; aspect-ratio: 16 / 9; background: var(--inverse-surface); overflow: hidden; }
+  .video__frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video__play { position: absolute; inset: 0; display: block; color: #fff; }
+  .video__play :global(img), .video__play :global(picture) { width: 100%; height: 100%; object-fit: cover; }
+  .video__play::after { content: ''; position: absolute; inset: 0; background: rgba(14, 18, 15, .18); transition: background-color .2s ease; }
+  .video__play:hover::after { background: rgba(14, 18, 15, .05); }
+  .video__btn {
+    position: absolute; z-index: 1; left: 20px; bottom: 20px;
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--background); color: var(--on-background);
+  }
+  .video__play:hover .video__btn { background: var(--primary); color: #fff; }
+  .video__play:focus-visible { outline-offset: -4px; outline-color: #fff; }
+  .video__dur { position: absolute; z-index: 1; right: 14px; bottom: 14px; padding: 2px 8px; background: rgba(14, 18, 15, .8); font: 600 .8rem/1.6 var(--sans); }
+  .video__title { font: italic 400 clamp(1.4rem, 1vw + 1.05rem, 1.9rem)/1.15 var(--serif); }
+  .video__who { margin-top: 4px; font-weight: 600; color: var(--secondary); font-size: .95rem; }
+  .video__desc { margin-top: 6px; color: var(--on-surface-variant); font-size: .95rem; max-width: 52ch; }
+</style>

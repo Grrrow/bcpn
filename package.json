@@ -1,0 +1,34 @@
+{
+  "name": "astro-storyblok-scaffolding",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Enterprise starter and scaffolding for Astro + Storyblok editorial sites with full component library and management scripts",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "storyblok:validate": "tsx scripts/storyblok-validate-components.ts",
+    "storyblok:push": "tsx scripts/storyblok-push-components.ts",
+    "storyblok:pull": "tsx scripts/storyblok-pull-components.ts",
+    "storyblok:create-block": "tsx scripts/storyblok-create-block.ts",
+    "storyblok:create-pages": "tsx scripts/storyblok-create-pages.ts",
+    "storyblok:seed": "tsx scripts/storyblok-seed-belen.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@storyblok/astro": "^9.0.11",
+    "@vercel/analytics": "^2.0.1",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "storyblok-js-client": "^7.6.1",
+    "tsx": "^4.22.4",
+    "vite-plugin-mkcert": "^2.1.0"
+  }
+}

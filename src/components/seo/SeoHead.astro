@@ -1,0 +1,84 @@
+---
+import { getRobotsContent, normalizeMetaTitle, normalizeMetaDescription } from '../../utils/seo';
+import { defaultLocale, locales, type LocaleCode } from '../../i18n/config';
+import { getAbsoluteAssetUrl } from '../../utils/urls';
+import { getStoryblokImageDimensions } from '../../utils/storyblok-image';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  nofollow?: boolean;
+  og_title?: string;
+  og_description?: string;
+  og_image?: string;
+  twitter_title?: string;
+  twitter_description?: string;
+  twitter_image?: string;
+  locale?: LocaleCode;
+  alternates?: { href: string; hreflang: string }[];
+  jsonLd?: string;
+  siteName?: string;
+  ogType?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  noindex = false,
+  nofollow = false,
+  og_title,
+  og_description,
+  og_image,
+  twitter_title,
+  twitter_description,
+  twitter_image,
+  locale = defaultLocale,
+  alternates = [],
+  jsonLd,
+  siteName = '',
+  ogType = 'website',
+} = Astro.props;
+
+const finalTitle = normalizeMetaTitle(title, siteName);
+const finalDescription = normalizeMetaDescription(description);
+const ogLocale = locales[locale]?.ogLocale || locale;
+const ogLocaleAlternates = Object.values(locales).filter((l) => l.code !== locale).map((l) => l.ogLocale);
+// Preview / web sin dominio: nunca indexable, pase lo que pase en Storyblok
+const siteNoindex = (import.meta.env as any).SITE_NOINDEX === true;
+const robots = siteNoindex ? 'noindex, nofollow' : getRobotsContent(noindex, nofollow);
+
+// OG a 1200x630 servida por el image service de Storyblok
+const ogFrom = (src?: string) => {
+  if (!src) return '';
+  const abs = getAbsoluteAssetUrl(src);
+  return abs.includes('a.storyblok.com') ? `${abs.split('/m/')[0]}/m/1200x630/smart/filters:format(jpeg):quality(80)` : abs;
+};
+const ogImage = ogFrom(og_image);
+const twImage = ogFrom(twitter_image) || ogImage;
+---
+<title>{finalTitle}</title>
+<meta name="description" content={finalDescription} />
+<meta name="robots" content={robots} />
+{canonical && <link rel="canonical" href={canonical} />}
+{alternates.map((alt) => <link rel="alternate" href={alt.href} hreflang={alt.hreflang} />)}
+
+<meta property="og:site_name" content={siteName} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={og_title || finalTitle} />
+<meta property="og:description" content={og_description || finalDescription} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:locale" content={ogLocale} />
+{ogLocaleAlternates.map((alt) => <meta property="og:locale:alternate" content={alt} />)}
+{ogImage && <meta property="og:image" content={ogImage} />}
+{ogImage && <meta property="og:image:width" content="1200" />}
+{ogImage && <meta property="og:image:height" content="630" />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={twitter_title || og_title || finalTitle} />
+<meta name="twitter:description" content={twitter_description || og_description || finalDescription} />
+{twImage && <meta name="twitter:image" content={twImage} />}
+
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}

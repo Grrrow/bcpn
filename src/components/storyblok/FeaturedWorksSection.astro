@@ -1,0 +1,30 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+import { getLocaleFromUrl, getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
+
+const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const raw = linkHref(blok.cta_link);
+const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
+const items = blok.items || [];
+---
+<section {...storyblokEditable(blok)} class="works">
+  <div class="wrap">
+    {blok.title && <h2 class="h2 works__title">{blok.title}</h2>}
+    {blok.subtitle && <p class="works__subtitle">{blok.subtitle}</p>}
+    <ul class="rule-list works__list" role="list">
+      {items.map((item: any) => <StoryblokComponent blok={item} />)}
+    </ul>
+    {blok.cta_label && ctaHref && <p class="works__cta"><a class="text-link" href={ctaHref}>{blok.cta_label}</a></p>}
+  </div>
+</section>
+
+<style>
+  .works { padding-bottom: var(--stack); }
+  .works__title { margin-bottom: 28px; }
+  .works__subtitle { margin: -12px 0 28px; max-width: 52ch; color: var(--on-surface-variant); }
+  .works__list > :global(li:last-child) { border-bottom: 0; }
+  .works__cta { margin-top: 32px; }
+</style>

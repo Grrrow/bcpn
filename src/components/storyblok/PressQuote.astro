@@ -1,0 +1,23 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import { linkHref } from '../../utils/storyblok';
+
+const { blok } = Astro.props;
+const href = linkHref(blok.link);
+const cite = [blok.source, blok.outlet, blok.date_label].filter(Boolean).join(', ');
+const lang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
+const q = lang === 'es' ? ['«', '»'] : ['“', '”'];
+---
+<figure {...storyblokEditable(blok)} class:list={['pquote', `pquote--${blok.variant || 'inline'}`]}>
+  <div class="wrap">
+    <blockquote cite={href || undefined}><p>{q[0]}{blok.quote}{q[1]}</p></blockquote>
+    {cite && <figcaption>{href ? <a href={href} target="_blank" rel="noopener">{cite}</a> : cite}</figcaption>}
+  </div>
+</figure>
+
+<style>
+  .pquote { padding: calc(var(--stack) * .6) 0; }
+  .pquote--band { background: var(--surface-container-low); padding: var(--stack) 0; }
+  .pquote blockquote p { font: italic 400 clamp(1.6rem, 2.4vw + .8rem, 3rem)/1.2 var(--serif); max-width: 26ch; letter-spacing: -.01em; }
+  .pquote figcaption { margin-top: 18px; color: var(--on-surface-variant); font-size: .95rem; }
+</style>

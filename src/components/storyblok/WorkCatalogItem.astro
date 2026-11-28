@@ -1,0 +1,22 @@
+---
+import { storyblokEditable } from '@storyblok/astro';
+import { linkHref } from '../../utils/storyblok';
+const { blok } = Astro.props;
+const href = linkHref(blok.details_link);
+---
+<li {...storyblokEditable(blok)} class="witem">
+  <h3 class="witem__title">{blok.title}</h3>
+  <p class="witem__meta">
+    {blok.year_label && <strong>{blok.year_label}</strong>}
+    {blok.description && <span>{blok.description}</span>}
+    {href && blok.details_label && <a href={href} target={blok.open_in_new_tab ? '_blank' : undefined}>{blok.details_label}</a>}
+  </p>
+</li>
+
+<style>
+  .witem { display: grid; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .witem__title { font: italic 400 clamp(1.5rem, 2vw + .8rem, 2.4rem)/1.1 var(--serif); }
+  .witem__meta { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--on-surface-variant); font-size: .95rem; }
+  .witem__meta strong { color: var(--secondary); font-weight: 600; }
+  @media (min-width: 1100px) { .witem { grid-template-columns: 8fr 4fr; align-items: baseline; } .witem__meta { justify-content: flex-end; text-align: right; } }
+</style>

@@ -1,0 +1,67 @@
+{
+  "component": {
+    "name": "video_embed",
+    "display_name": "Video Embed",
+    "description": "Vídeo de YouTube con fachada ligera: solo carga el reproductor al hacer clic.",
+    "component_group_name": "Content Items",
+    "is_root": false,
+    "is_nestable": true,
+    "schema": {
+      "title": {
+        "type": "text",
+        "translatable": true,
+        "description": "Obra o título del vídeo.",
+        "pos": 0
+      },
+      "description": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Contexto: con quién, dónde y cuándo.",
+        "pos": 1
+      },
+      "video_url": {
+        "type": "text",
+        "translatable": false,
+        "description": "URL de YouTube (watch, youtu.be o embed).",
+        "pos": 2
+      },
+      "performers": {
+        "type": "text",
+        "translatable": true,
+        "description": "Intérpretes, p. ej. \"Mar Morán, soprano\".",
+        "pos": 3
+      },
+      "date_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Fecha visible, p. ej. \"Agosto de 2026\".",
+        "pos": 4
+      },
+      "upload_date": {
+        "type": "text",
+        "translatable": false,
+        "description": "Fecha de publicación AAAA-MM-DD (para el JSON-LD VideoObject).",
+        "pos": 5
+      },
+      "duration": {
+        "type": "text",
+        "translatable": false,
+        "description": "Duración visible, p. ej. \"3:30\".",
+        "pos": 6
+      },
+      "thumbnail": {
+        "type": "asset",
+        "filetypes": [
+          "images"
+        ],
+        "description": "Miniatura propia (opcional). Si no hay, se usa la de YouTube.",
+        "pos": 7
+      },
+      "thumbnail_alt": {
+        "type": "text",
+        "translatable": true,
+        "pos": 8
+      }
+    }
+  }
+}

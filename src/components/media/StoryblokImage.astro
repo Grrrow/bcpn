@@ -1,0 +1,112 @@
+---
+/**
+ * Imagen de Storyblok servida por su image service (/m/).
+ * - <picture> con AVIF y WebP, srcset por anchos y `sizes`.
+ * - `ratio` (ancho/alto) recorta en el servidor respetando el punto focal del asset.
+ * - width/height reales en el <img> para evitar CLS.
+ */
+import { getStoryblokImageDimensions, normalizeStoryblokImageUrl } from '../../utils/storyblok-image';
+
+export interface Props {
+  image?: any;
+  src?: string;
+  alt?: string;
+  widths?: number[];
+  sizes?: string | Record<string, string>;
+  ratio?: number;
+  quality?: number;
+  isLcp?: boolean;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  decorative?: boolean;
+  class?: string;
+  style?: string;
+  [key: string]: any;
+}
+
+const {
+  image,
+  src,
+  alt,
+  widths = [480, 768, 1080, 1440, 1920],
+  sizes = '100vw',
+  ratio: ratioProp,
+  aspectRatio,
+  quality,
+  isLcp = false,
+  loading,
+  fetchpriority,
+  decorative = false,
+  class: className,
+  style,
+  // Props heredadas que ya no se usan
+  width: _w,
+  height: _h,
+  format: _f,
+  crop: _c,
+  objectFit: _o,
+  focalPoint: _fp,
+  decoding: _d,
+  ...rest
+} = Astro.props;
+
+const url = normalizeStoryblokImageUrl(src || (typeof image === 'string' ? image : image?.filename));
+if (!url) return null;
+
+const base = url.split('/m/')[0];
+const dims = getStoryblokImageDimensions(base);
+const ow = dims?.width || 1600;
+const oh = dims?.height || 1067;
+
+const parseRatio = (r: any) => {
+  if (!r) return undefined;
+  if (typeof r === 'number') return r;
+  const m = String(r).match(/^\s*(\d+(?:\.\d+)?)\s*[/:x]\s*(\d+(?:\.\d+)?)\s*$/);
+  return m ? Number(m[1]) / Number(m[2]) : Number(r) || undefined;
+};
+const ratio = parseRatio(ratioProp ?? aspectRatio);
+const q = quality ?? (isLcp ? 72 : 70);
+const focus = typeof image === 'object' && image?.focus ? image.focus : '';
+
+// Nunca pedimos más ancho del que tiene el original
+const usable = Array.from(new Set(widths.map((w) => Math.min(w, ow)))).sort((a, b) => a - b);
+const maxW = usable[usable.length - 1];
+
+function build(w: number, format: 'avif' | 'webp') {
+  const h = ratio ? Math.round(w / ratio) : 0;
+  const filters = [`format(${format})`, `quality(${q})`];
+  if (ratio && focus) filters.push(`focal(${focus})`);
+  const crop = ratio && !focus ? '/smart' : '';
+  return `${base}/m/${w}x${h}${crop}/filters:${filters.join(':')}`;
+}
+const srcset = (format: 'avif' | 'webp') => usable.map((w) => `${build(w, format)} ${w}w`).join(', ');
+
+const sizesAttr =
+  typeof sizes === 'string'
+    ? sizes
+    : Object.entries(sizes)
+        .map(([qy, s]) => (qy === 'default' ? s : `${qy} ${s}`))
+        .join(', ');
+
+const width = maxW;
+const height = ratio ? Math.round(maxW / ratio) : Math.round((maxW / ow) * oh);
+const finalAlt = decorative ? '' : (alt ?? (typeof image === 'object' ? image?.alt : '') ?? '');
+const fallbackW = usable.find((w) => w >= 1080) || maxW;
+---
+<picture class={className ? `${className}__picture` : undefined}>
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizesAttr} />
+  <img
+    src={build(fallbackW, 'webp')}
+    srcset={srcset('webp')}
+    sizes={sizesAttr}
+    width={width}
+    height={height}
+    alt={finalAlt}
+    loading={isLcp ? 'eager' : loading || 'lazy'}
+    decoding={isLcp ? 'sync' : 'async'}
+    fetchpriority={isLcp ? 'high' : fetchpriority}
+    class={className}
+    style={style}
+    {...rest}
+  />
+</picture>

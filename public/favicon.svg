@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#26322B"/>
+  <ellipse cx="32" cy="32" rx="17" ry="23" fill="none" stroke="#BAC6A8" stroke-width="2"/>
+  <text x="32" y="43" font-size="30" font-family="Didot, 'Bodoni 72', 'Times New Roman', serif" font-style="italic" fill="#F4F3EE" text-anchor="middle">B</text>
+</svg>
