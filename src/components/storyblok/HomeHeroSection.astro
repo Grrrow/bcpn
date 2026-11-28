@@ -122,9 +122,18 @@ const ar = dims ? +(dims.width / dims.height).toFixed(4) : 2 / 3;
     .hero--right_full .hero__desc { font-size: 1rem; }
   }
 
+  /*
+   * Animación 5: el nombre pasa de la Bodoni de texto (eje óptico 'opsz' bajo: trazo robusto)
+   * a la de titular (opsz 96: trazo fino y mucho contraste). El H1 es visible desde el primer
+   * pintado (sin opacity 0 ni transform), así que no retrasa el LCP; solo cambia el grosor del
+   * trazo dentro de cajas de bloque, sin mover nada (CLS 0). Con movimiento reducido no se anima.
+   */
   @media (prefers-reduced-motion: no-preference) {
-    .hero__name span { animation: hero-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
-    .hero__name span + span { animation-delay: .12s; }
-    @keyframes hero-rise { from { opacity: 0; transform: translateY(.18em); } to { opacity: 1; transform: none; } }
+    .hero__name span { animation: hero-opsz 1.4s cubic-bezier(.3, .1, .2, 1) .15s both; }
+    .hero__name span + span { animation-delay: .35s; }
+    @keyframes hero-opsz {
+      from { font-variation-settings: 'opsz' 11; }
+      to { font-variation-settings: 'opsz' 96; }
+    }
   }
 </style>
