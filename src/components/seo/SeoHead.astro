@@ -47,7 +47,7 @@ const finalDescription = normalizeMetaDescription(description);
 const ogLocale = locales[locale]?.ogLocale || locale;
 const ogLocaleAlternates = Object.values(locales).filter((l) => l.code !== locale).map((l) => l.ogLocale);
 // Preview / web sin dominio: nunca indexable, pase lo que pase en Storyblok
-const siteNoindex = (import.meta.env as any).SITE_NOINDEX === true;
+const siteNoindex = String((import.meta.env as any).SITE_NOINDEX) === 'true';
 const robots = siteNoindex ? 'noindex, nofollow' : getRobotsContent(noindex, nofollow);
 
 // OG a 1200x630 servida por el image service de Storyblok

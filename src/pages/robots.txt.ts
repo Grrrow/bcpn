@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
   } catch {
     // Sin global-config: se permite indexar (comportamiento por defecto)
   }
-  if ((import.meta.env as any).SITE_NOINDEX === true) indexing = false; // preview o sin dominio
+  if (String((import.meta.env as any).SITE_NOINDEX) === 'true') indexing = false; // preview o sin dominio
   const sitemap = new URL('sitemap-index.xml', site).href;
   const body = indexing
     ? `User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`
