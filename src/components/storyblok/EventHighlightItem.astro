@@ -11,6 +11,8 @@ const d = getEventDate(blok);
 const iso = d && hasExactDate(blok) ? d.toISOString().slice(0, 10) : d ? String(d.getFullYear()) : undefined;
 const past = !isEventUpcoming(blok);
 const href = linkHref(blok.details_link);
+// Enlaces externos (entradas, información del teatro): siempre en pestaña nueva
+const newTab = Boolean(href) && (blok.open_in_new_tab || /^https?:/.test(href));
 const Tag = headingLevel as any;
 const place = [blok.venue || blok.subtitle, blok.location_label].filter(Boolean).join(', ');
 const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : '';
@@ -25,7 +27,9 @@ const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : ''
     {blok.organizer && <span>{blok.organizer}</span>}
   </p>
   {href && blok.details_label && !past && (
-    <a class="event__link" href={href} target={blok.open_in_new_tab ? '_blank' : undefined} rel={blok.open_in_new_tab ? 'noopener' : undefined}>{blok.details_label}</a>
+    <a class="event__link" href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined}>
+      {blok.details_label}<span class="visually-hidden">: {blok.title}{newTab && ` (${t('a11y.newTab')})`}</span>{newTab && <span aria-hidden="true"> ↗</span>}
+    </a>
   )}
 </li>
 
