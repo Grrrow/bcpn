@@ -74,7 +74,7 @@ const withAnalytics = Boolean(process.env.VERCEL);
       (function () {
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var H = innerHeight, io = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+          es.forEach(function (e) { if (e.isIntersecting) { (e.target.rvEl || e.target).classList.add('is-in'); io.unobserve(e.target); } });
         }, { rootMargin: '0px 0px -8% 0px' });
         [['photo', '.statement__media img,.itext__media img,.wide__frame img,.gallery__item img,.eimage img,.video__thumb'],
          ['row', '.rule-list>li,.statement__list>li,.wgroup__list>li,.videos__grid>*,.milestones li']].forEach(function (g) {
@@ -82,7 +82,10 @@ const withAnalytics = Boolean(process.env.VERCEL);
             if (el.getBoundingClientRect().top < H) return;
             el.classList.add('rv-' + g[0]);
             if (g[0] === 'row') el.style.setProperty('--i', Array.prototype.indexOf.call(el.parentNode.children, el) % 5);
-            io.observe(el);
+            // Las fotos se observan por su contenedor: la máscara inicial (clip-path) las haría "invisibles" para el observer
+            var t = g[0] === 'photo' ? el.parentElement : el;
+            t.rvEl = el;
+            io.observe(t);
           });
         });
       })();
