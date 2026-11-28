@@ -17,9 +17,10 @@ export interface Props {
   jsonLd?: string;
   storyComponent?: string;
   isHome?: boolean;
+  preloadImage?: { srcset: string; sizes: string; type: string };
 }
 
-const { locale, currentPath, seo = {}, globalConfig = {}, alternates = [], jsonLd, isHome = false } = Astro.props;
+const { locale, currentPath, seo = {}, globalConfig = {}, alternates = [], jsonLd, isHome = false, preloadImage } = Astro.props;
 const t = useTranslations(locale);
 
 const identity = globalConfig?.site_identity?.[0] || {};
@@ -53,9 +54,10 @@ const withAnalytics = Boolean(process.env.VERCEL);
     {identity.favicon?.filename
       ? <link rel="icon" href={identity.favicon.filename} />
       : <link rel="icon" type="image/svg+xml" href="/favicon.svg" />}
+    {preloadImage && <link rel="preload" as="image" type={preloadImage.type} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />}
     <link rel="preload" href="/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preconnect" href="https://a.storyblok.com" />
+    {!((import.meta.env as any).SB_IMG_PROXY === true || String((import.meta.env as any).SB_IMG_PROXY) === 'true') && <link rel="preconnect" href="https://a.storyblok.com" />}
     <meta name="generator" content={Astro.generator} />
     <SeoHead {...seo} siteName={siteName} locale={locale} alternates={alternates} jsonLd={structured} />
     {withAnalytics && <Analytics />}

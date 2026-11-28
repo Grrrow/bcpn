@@ -24,7 +24,7 @@ const videos = blok.videos || [];
           {blok.videos_intro && <p>{blok.videos_intro}</p>}
         </header>
         <div class="videos__grid">
-          {videos.map((v: any) => <StoryblokComponent blok={v} />)}
+          {videos.map((v: any, i: number) => <StoryblokComponent blok={v} priority={i === 0} />)}
         </div>
       </div>
     </section>

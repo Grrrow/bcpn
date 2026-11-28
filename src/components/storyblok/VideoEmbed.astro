@@ -12,13 +12,16 @@ import { getLocaleFromUrl } from '../../i18n/utils';
 import { useTranslations } from '../../i18n/ui';
 import { graph, PERSON_ID } from '../../utils/schema';
 
-const { blok, headingLevel = 'h3' } = Astro.props;
+const { blok, headingLevel = 'h3', priority = false } = Astro.props;
+// Mismo origen en producción (/ytimg → i.ytimg.com, rewrite de Vercel)
+const ytHost = (import.meta.env as any).SB_IMG_PROXY === true || String((import.meta.env as any).SB_IMG_PROXY) === 'true' ? '/ytimg' : 'https://i.ytimg.com';
 const t = useTranslations(getLocaleFromUrl(Astro.url));
 const url = String(blok.video_url || '').trim();
 const id = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|v\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1];
 const Tag = headingLevel as any;
 const watchUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
-const ytThumb = id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+const ytThumb = id ? `${ytHost}/vi/${id}/hqdefault.jpg` : '';
+const ytThumbAbs = id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
 const label = `${t('video.play')}: ${blok.title || ''}`;
 
 const toIsoDuration = (d: string) => {
@@ -32,7 +35,7 @@ const ld = id && blok.upload_date
       '@type': 'VideoObject',
       name: blok.title,
       description: blok.description || blok.title,
-      thumbnailUrl: [ytThumb],
+      thumbnailUrl: [ytThumbAbs],
       uploadDate: blok.upload_date,
       ...(blok.duration && { duration: toIsoDuration(blok.duration) }),
       embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
@@ -46,9 +49,9 @@ const ld = id && blok.upload_date
     <div class="video__frame" data-yt={id} data-title={blok.title || ''}>
       <a class="video__play" href={watchUrl} aria-label={label} target="_blank" rel="noopener">
         {blok.thumbnail?.filename ? (
-          <StoryblokImage image={blok.thumbnail} alt="" ratio={16 / 9} widths={[480, 720, 960]} sizes="(min-width: 768px) 50vw, 100vw" class="video__thumb" />
+          <StoryblokImage image={blok.thumbnail} alt="" ratio={16 / 9} widths={[480, 720, 960]} sizes="(min-width: 768px) 50vw, 100vw" class="video__thumb" isLcp={priority} />
         ) : (
-          <img class="video__thumb" src={ytThumb} alt="" width="480" height="360" loading="lazy" decoding="async" />
+          <img class="video__thumb" src={ytThumb} alt="" width="480" height="360" loading={priority ? 'eager' : 'lazy'} decoding="async" fetchpriority={priority ? 'high' : undefined} />
         )}
         <span class="video__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
         {blok.duration && <span class="video__dur">{blok.duration}</span>}

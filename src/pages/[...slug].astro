@@ -8,6 +8,7 @@ import { buildAbsoluteUrl } from '../utils/urls';
 import { mergeSeo } from '../utils/seo';
 import { getStoryblokVersion } from '../utils/storyblok';
 import { setInterfaceTexts } from '../i18n/ui';
+import { buildPicture, HERO_IMAGE } from '../utils/storyblok-picture';
 
 export async function getStaticPaths() {
   /** Secciones que no se publican aunque existan en Storyblok (las noticias, por ahora). */
@@ -154,6 +155,11 @@ if (globalConfig?.enable_indexing === false) mergedSeo.noindex = true;
 const canonicalPath = isHomeAlias ? getLocalizedPath('/', currentLocale) : url.pathname;
 
 const currentPath = url.pathname;
+
+// Preload de la imagen LCP del hero con el mismo srcset/sizes que la propia imagen
+const heroBlok = (story.content.body || []).find((b: any) => b.component === 'home_hero_section' && b.is_lcp !== false && b.image?.filename);
+const heroPic = heroBlok ? buildPicture(heroBlok.image, { widths: HERO_IMAGE.widths, isLcp: true }) : null;
+const preloadImage = heroPic ? { srcset: heroPic.avifSrcset, sizes: HERO_IMAGE.sizes, type: 'image/avif' } : undefined;
 ---
 
 <BaseLayout
@@ -167,6 +173,7 @@ const currentPath = url.pathname;
   alternates={alternates}
   storyComponent={story.content.component}
   isHome={story.slug === 'home'}
+  preloadImage={preloadImage}
 >
   {
     isHomeAlias && (

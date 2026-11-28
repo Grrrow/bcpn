@@ -14,11 +14,16 @@ const isDev = process.argv.includes('dev');
 const isDraftBuild = (process.env.STORYBLOK_DRAFT || env.STORYBLOK_DRAFT) === 'true';
 // Web no indexable (noindex + robots Disallow): siempre con borradores, o si SITE_NOINDEX=true
 // (p. ej. producción en *.vercel.app antes de tener dominio).
+// Imágenes de Storyblok servidas desde el propio dominio (/sbimg → a.storyblok.com, rewrite de Vercel):
+// sin conexión extra a otro origen para la imagen LCP. En Vercel siempre; en local, con SB_IMG_PROXY=true.
+const imgProxy = process.env.VERCEL === '1' || (process.env.SB_IMG_PROXY || env.SB_IMG_PROXY) === 'true';
 const isNoindex = isDraftBuild || (process.env.SITE_NOINDEX || env.SITE_NOINDEX) === 'true';
 const enableBridge = isDev || (process.env.STORYBLOK_BRIDGE || env.STORYBLOK_BRIDGE) === 'true';
 
 // https://astro.build/config
 export default defineConfig({
+  // CSS en línea: sin hojas de estilo que bloqueen el primer pintado
+  build: { inlineStylesheets: 'always' },
   site: process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL || 'https://example.com',
   integrations: [
     storyblok({
@@ -53,6 +58,7 @@ export default defineConfig({
     define: {
       'import.meta.env.STORYBLOK_DRAFT': JSON.stringify(isDraftBuild),
       'import.meta.env.SITE_NOINDEX': JSON.stringify(isNoindex),
+      'import.meta.env.SB_IMG_PROXY': JSON.stringify(imgProxy),
     },
     plugins: [basicSsl()],
     server: {
