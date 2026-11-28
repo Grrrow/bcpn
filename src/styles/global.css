@@ -267,51 +267,48 @@ ul[role='list'], ol[role='list'] { list-style: none; }
 }
 
 /* ------------------------------------------------------------------
- * DEMO animaciones (rama local "animaciones"): CSS puro, sin JS ni librerías.
- * Todo dentro de prefers-reduced-motion: no-preference; lo ligado al scroll,
- * además, dentro de @supports (animation-timeline: view()). Nunca toca el hero
- * (imagen LCP y H1), así que el primer pintado y el LCP no cambian.
+ * Animaciones (paquete 1-4; la 5, el eje óptico del nombre, está en HomeHeroSection).
+ * - Todo dentro de prefers-reduced-motion: no-preference.
+ * - Revelado de fotos y filas escalonadas: por tiempo, al entrar en pantalla. Las clases
+ *   .rv-photo / .rv-row las pone un script inline de <1 KB (BaseLayout) SOLO en elementos bajo
+ *   el pliegue al cargar: nunca en el H1 ni en la imagen LCP, y sin JS todo se ve normal.
+ *   (Antes iban con animation-timeline: el minificador fusionaba la regla en el shorthand
+ *   `animation` y Chrome/Safari la descartaban: por eso no se veían.)
+ * - Solo transform, opacity y clip-path: CLS 0.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  /* 1. Transición suave entre páginas (View Transitions entre documentos) */
+  /* 1. Transición entre páginas (View Transitions entre documentos), ~400 ms */
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: vt-out .28s cubic-bezier(.4, 0, .2, 1) both; }
-  ::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.2, .7, .2, 1) both; }
-  @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
-  @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+  ::view-transition-old(root) { animation: vt-out .32s cubic-bezier(.4, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.2, .7, .2, 1) .06s both; }
+  @keyframes vt-out { to { opacity: 0; transform: translateY(-16px); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(28px); } }
 
   /* 4. Subrayado que crece en menú y enlaces de texto */
   .site-header__menu li a, .text-link, .event__link {
     text-decoration: none;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-    transition: background-size .35s cubic-bezier(.2, .7, .2, 1), color .2s ease;
+    transition: background-size .45s cubic-bezier(.2, .7, .2, 1), color .2s ease;
   }
   .text-link, .event__link { background-size: 100% 1px; }
   .site-header__menu li a:hover, .site-header__menu li a:focus-visible, .site-header__menu a[aria-current='page'] { background-size: 100% 1px; }
   .text-link:hover, .event__link:hover { background-size: 0 1px; background-position: 100% 100%; }
 
-  @supports (animation-timeline: view()) {
-    /* 2. Revelado de fotos al entrar en pantalla (máscara que se abre + leve zoom) */
-    .statement__media img, .itext__media img, .wide__frame img, .gallery__item img, .eimage img, .video__thumb {
-      animation: reveal-photo linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
-    @keyframes reveal-photo {
-      from { clip-path: inset(14% 0 14% 0); transform: scale(1.08); }
-      to { clip-path: inset(0); transform: none; }
-    }
-
-    /* 3. Entrada escalonada de las filas de las listas (óperas, escenarios, agenda) */
-    .rule-list > li, .statement__list > li, .wgroup__list > li {
-      animation: rise-row linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-    @keyframes rise-row {
-      from { opacity: 0; transform: translateY(24px); }
-      to { opacity: 1; transform: none; }
-    }
+  /* 2. Revelado de fotos: la máscara se abre de arriba abajo y la foto se asienta (zoom 1,12 → 1) */
+  .rv-photo {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.12);
+    transition: clip-path 1s cubic-bezier(.65, 0, .25, 1), transform 1.3s cubic-bezier(.2, .7, .2, 1);
   }
-}
+  .rv-photo.is-in { clip-path: inset(0 0 0 0); transform: none; }
+  picture:has(> .rv-photo) { display: block; overflow: clip; }
 
+  /* 3. Filas de las listas: suben 32 px y aparecen escalonadas (100 ms entre filas) */
+  .rv-row {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--i, 0) * 100ms);
+  }
+  .rv-row.is-in { opacity: 1; transform: none; }
+}

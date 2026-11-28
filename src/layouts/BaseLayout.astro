@@ -69,5 +69,23 @@ const withAnalytics = Boolean(process.env.VERCEL);
       <slot />
     </main>
     <Footer locale={locale} currentPath={currentPath} globalConfig={globalConfig} alternates={alternates} />
+    {/* Revelado al entrar en pantalla (<1 KB, sin bloquear): solo elementos bajo el pliegue al cargar */}
+    <script is:inline>
+      (function () {
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var H = innerHeight, io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        [['photo', '.statement__media img,.itext__media img,.wide__frame img,.gallery__item img,.eimage img,.video__thumb'],
+         ['row', '.rule-list>li,.statement__list>li,.wgroup__list>li,.videos__grid>*,.milestones li']].forEach(function (g) {
+          document.querySelectorAll(g[1]).forEach(function (el) {
+            if (el.getBoundingClientRect().top < H) return;
+            el.classList.add('rv-' + g[0]);
+            if (g[0] === 'row') el.style.setProperty('--i', Array.prototype.indexOf.call(el.parentNode.children, el) % 5);
+            io.observe(el);
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

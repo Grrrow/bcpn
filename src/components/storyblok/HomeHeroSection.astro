@@ -130,10 +130,11 @@ const ar = dims ? +(dims.width / dims.height).toFixed(4) : 2 / 3;
    * trazo dentro de cajas de bloque, sin mover nada (CLS 0). Con movimiento reducido no se anima.
    */
   @media (prefers-reduced-motion: no-preference) {
-    .hero__name span { animation: hero-opsz 1.4s cubic-bezier(.3, .1, .2, 1) .15s both; }
-    .hero__name span + span { animation-delay: .35s; }
+    .hero__name span { animation: hero-opsz 1.5s cubic-bezier(.45, 0, .15, 1) .2s both; }
+    .hero__name span + span { animation-delay: .45s; }
+    /* De la Bodoni de texto más robusta (opsz 6) a la de titular más fina (opsz 96) */
     @keyframes hero-opsz {
-      from { font-variation-settings: 'opsz' 11; }
+      from { font-variation-settings: 'opsz' 6; }
       to { font-variation-settings: 'opsz' 96; }
     }
   }
