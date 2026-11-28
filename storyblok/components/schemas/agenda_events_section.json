@@ -112,6 +112,28 @@
         "translatable": true,
         "description": "Título de las fechas pasadas, agrupadas por temporada (sep.–ago.).",
         "pos": 12
+      },
+      "past_seasons": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "latest",
+        "options": [
+          {
+            "name": "Solo la temporada más reciente",
+            "value": "latest"
+          },
+          {
+            "name": "Todas las temporadas",
+            "value": "all"
+          }
+        ],
+        "description": "Qué fechas pasadas se muestran. Con \"Solo la temporada más reciente\" se ven las de la última temporada que tenga fechas.",
+        "pos": 13
+      },
+      "season_start_month": {
+        "type": "number",
+        "description": "Mes en que empieza cada temporada (1 = enero … 9 = septiembre). Por defecto, 9.",
+        "pos": 14
       }
     }
   }

@@ -185,7 +185,7 @@ ul[role='list'], ol[role='list'] { list-style: none; }
   letter-spacing: -.03em;
 }
 .h2 {
-  font: 400 clamp(2rem, 3vw + 1rem, 3.4rem)/1 var(--serif);
+  font: 400 clamp(2.2rem, 3.2vw + 1rem, 3.8rem)/1 var(--serif);
   letter-spacing: -.02em;
 }
 .h3 { font: 400 1.45rem/1.2 var(--serif); }
@@ -242,3 +242,24 @@ ul[role='list'], ol[role='list'] { list-style: none; }
 .page-head h1 { font: 400 clamp(2.8rem, 6vw + 1rem, 7rem)/.92 var(--serif); letter-spacing: -.035em; max-width: 14ch; }
 .page-head p { margin-top: 24px; max-width: 52ch; color: var(--on-surface-variant); font-size: 1.125rem; }
 .page-head .lead { margin-top: 20px; }
+
+/* ------------------------------------------------------------------
+ * Texto corrido justificado (petición de Belén): solo párrafos de bio, entradillas
+ * y descripciones; nunca títulos, listas, pies de foto, botones, menú ni datos de agenda.
+ * Guiones automáticos según el lang de la página (es / en) para evitar huecos.
+ * ------------------------------------------------------------------ */
+.prose p,
+.bio-hero__intro,
+.page-head > p:not(.contact-email),
+.itext__text p,
+.cta__desc,
+.wgroup__desc,
+.gallery__desc,
+.works__subtitle,
+.audience-split p {
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+  text-wrap: pretty;
+}

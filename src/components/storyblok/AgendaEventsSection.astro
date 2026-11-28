@@ -16,8 +16,10 @@ const emptyHref = rawCta && !isExternal(rawCta) && !rawCta.startsWith('mailto:')
 const items = blok.items || [];
 const upcoming = getUpcomingEvents(items);
 const past = blok.show_past_events === false ? [] : getPastEvents(items);
-// Las fechas pasadas se agrupan solas por temporada (sep.–ago.)
-const seasons = groupBySeason(past);
+// Las fechas pasadas se agrupan solas por temporada. Por defecto solo se muestra la más reciente
+// (Storyblok: "Fechas pasadas" = solo la temporada más reciente / todas; y mes de inicio de temporada).
+const allSeasons = groupBySeason(past, Number(blok.season_start_month) || 9);
+const seasons = (blok.past_seasons || 'latest') === 'all' ? allSeasons : allSeasons.slice(0, 1);
 
 // JSON-LD solo para eventos con fecha exacta (no inventamos días)
 const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) => [e, true])]
@@ -27,7 +29,7 @@ const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) =>
 <section {...storyblokEditable(blok)} class="agenda">
   <div class="wrap">
     {blok.title && <h2 class="h2">{blok.title}</h2>}
-    <h2 class="label agenda__group">{blok.upcoming_label || t('agenda.upcoming')}</h2>
+    <h2 class="agenda__group">{blok.upcoming_label || t('agenda.upcoming')}</h2>
     {upcoming.length > 0 ? (
       <ul class="rule-list" role="list">{upcoming.map((e: any) => <StoryblokComponent blok={e} />)}</ul>
     ) : (
@@ -38,7 +40,7 @@ const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) =>
     )}
     {seasons.length > 0 && (
       <>
-        <h2 class="label agenda__group agenda__group--past">{blok.seasons_label || blok.past_label || t('agenda.past')}</h2>
+        <h2 class="agenda__group agenda__group--past">{blok.seasons_label || blok.past_label || t('agenda.past')}</h2>
         {seasons.map(({ season, items: list }) => (
           <section class="agenda__season" aria-labelledby={`temporada-${season.replace('/', '-')}`}>
             <h3 class="agenda__season-title" id={`temporada-${season.replace('/', '-')}`}>{t('agenda.season')} {season}</h3>
@@ -53,10 +55,11 @@ const events = [...upcoming.map((e: any) => [e, false]), ...past.map((e: any) =>
 
 <style>
   .agenda { padding-bottom: var(--stack); }
-  .agenda__group { margin-bottom: 12px; }
+  /* El título de cada lista manda sobre sus elementos */
+  .agenda__group { margin-bottom: 16px; font: 400 clamp(1.9rem, 1.6vw + 1.2rem, 2.8rem)/1.1 var(--serif); letter-spacing: -.01em; color: var(--on-background); }
   .agenda__group--past { margin-top: calc(var(--stack) * .75); }
   .agenda__season + .agenda__season { margin-top: 48px; }
-  .agenda__season-title { font: italic 400 clamp(1.4rem, 1vw + 1.1rem, 1.9rem)/1.2 var(--serif); color: var(--secondary); margin: 20px 0 12px; }
+  .agenda__season-title { font: italic 400 clamp(1.35rem, .8vw + 1.1rem, 1.7rem)/1.2 var(--serif); color: var(--secondary); margin: 20px 0 12px; }
   .agenda-empty { display: grid; gap: 28px; justify-items: start; padding: 32px 0 8px; border-top: 1px solid var(--on-background); }
   .agenda-empty__text { font: 400 clamp(1.7rem, 2.4vw + .9rem, 3rem)/1.15 var(--serif); letter-spacing: -.01em; max-width: 26ch; }
   @media (min-width: 1100px) { .agenda-empty { grid-template-columns: 1fr auto; align-items: end; gap: 48px; } }

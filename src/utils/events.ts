@@ -50,19 +50,20 @@ export function getPastEvents(items: any[] = [], limit = 50): any[] {
   return items.filter((i) => isPublicEvent(i) && !isEventUpcoming(i)).sort(byDate(-1)).slice(0, limit);
 }
 
-/** Temporada lírica (septiembre a agosto) de una fecha, p. ej. "2025/26". */
-export function seasonOf(d: Date): string {
-  const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+/** Temporada de una fecha, p. ej. "2025/26". Por defecto empieza en septiembre (mes 9). */
+export function seasonOf(d: Date, startMonth = 9): string {
+  const m = Math.min(12, Math.max(1, Math.round(startMonth || 9))) - 1;
+  const y = d.getMonth() >= m ? d.getFullYear() : d.getFullYear() - 1;
   return `${y}/${String(y + 1).slice(2)}`;
 }
 
 /** Fechas pasadas agrupadas por temporada, de la más reciente a la más antigua. */
-export function groupBySeason(items: any[] = []): { season: string; items: any[] }[] {
+export function groupBySeason(items: any[] = [], startMonth = 9): { season: string; items: any[] }[] {
   const groups = new Map<string, any[]>();
   for (const it of items) {
     const d = getEventDate(it);
     if (!d) continue;
-    const s = seasonOf(d);
+    const s = seasonOf(d, startMonth);
     if (!groups.has(s)) groups.set(s, []);
     groups.get(s)!.push(it);
   }

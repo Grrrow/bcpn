@@ -17,7 +17,7 @@ const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : ''
 ---
 <li {...storyblokEditable(blok)} class:list={['event', { 'event--past': past }]}>
   <time datetime={iso}>{blok.date_label}{blok.date_sublabel && <small>{blok.date_sublabel}</small>}</time>
-  <Tag class="event__title">{blok.title}</Tag>
+  <Tag class="event__title">{blok.title}{blok.composer && <span class="event__composer">{blok.composer}</span>}</Tag>
   <p class="event__meta">
     {blok.role && <strong>{blok.role}</strong>}
     {withLine && <span>{withLine}</span>}
@@ -33,7 +33,8 @@ const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : ''
   .event { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 4px 20px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
   .event time { grid-row: span 3; font: 400 clamp(2.2rem, 2vw + 1.4rem, 3rem)/.9 var(--serif); min-width: 96px; }
   .event time small { display: block; font: 500 .82rem/1.3 var(--sans); color: var(--on-surface-variant); margin-top: 8px; }
-  .event__title { font: 400 1.45rem/1.2 var(--serif); }
+  .event__title { font: 400 clamp(1.2rem, .4vw + 1.05rem, 1.4rem)/1.25 var(--serif); }
+  .event__composer { display: block; margin-top: 4px; font: 400 .95rem/1.3 var(--sans); color: var(--on-surface-variant); }
   .event__meta { display: flex; flex-direction: column; color: var(--on-surface-variant); font-size: .95rem; }
   .event__meta strong { color: var(--secondary); font-weight: 600; }
   .event__link { justify-self: start; font-weight: 500; padding: 6px 0; }

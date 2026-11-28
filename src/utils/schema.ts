@@ -102,6 +102,9 @@ export function generateEventSchema(item: any, startDate: Date | null, isPast: b
       address: { '@type': 'PostalAddress', addressLocality: item.location_label || '' },
     },
     performer: performers,
+    ...(item.composer && {
+      workPerformed: { '@type': 'MusicComposition', name: item.title, composer: { '@type': 'Person', name: item.composer } },
+    }),
     ...(item.organizer && {
       organizer: { '@type': 'Organization', name: String(item.organizer).replace(/^(en colaboración con|in collaboration with)\s+/i, '') },
     }),

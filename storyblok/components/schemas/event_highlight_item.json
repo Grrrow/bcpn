@@ -37,13 +37,17 @@
       },
       "details_label": {
         "type": "text",
-        "pos": 6,
-        "translatable": true
+        "translatable": true,
+        "description": "Texto del enlace de entradas o información, p. ej. \"Entradas\" o \"Más información\". Déjalo vacío si no hay enlace.",
+        "pos": 6
       },
       "details_link": {
         "type": "multilink",
-        "pos": 7,
-        "translatable": false
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "description": "Enlace de entradas o información (web del teatro o festival). Solo se muestra en fechas futuras.",
+        "pos": 7
       },
       "status": {
         "type": "option",
@@ -140,6 +144,12 @@
         "default_value": false,
         "description": "Ocultar hasta el anuncio oficial: no sale en la web, ni en la home, ni en los datos estructurados.",
         "pos": 16
+      },
+      "composer": {
+        "type": "text",
+        "translatable": true,
+        "description": "Compositor o compositora de la obra (sobre todo en producciones), p. ej. \"Puccini\".",
+        "pos": 17
       }
     }
   }

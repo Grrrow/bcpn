@@ -62,7 +62,8 @@ const style = `--pt:${space[blok.spacing_top || 'large']};--pb:${space[blok.spac
   .statement, .etext { padding: var(--pt) 0 var(--pb); }
   .statement__grid { display: grid; gap: 40px; }
   .statement__main { display: grid; gap: 24px; }
-  .statement__label { font: 500 .95rem/1.4 var(--sans); color: var(--on-surface-variant); }
+  /* Título de la sección (p. ej. "Escenarios"): por encima de la lista de teatros */
+  .statement__label { font: 400 clamp(2rem, 2vw + 1.2rem, 3rem)/1.05 var(--serif); letter-spacing: -.015em; color: var(--on-background); }
   .statement__media :global(img) { width: 100%; height: auto; background: var(--placeholder); }
   .statement__media figcaption { margin-top: 10px; font-size: .85rem; color: var(--on-surface-variant); }
   .statement__list { list-style: none; border-top: 1px solid var(--on-background); display: grid; column-gap: 40px; }
