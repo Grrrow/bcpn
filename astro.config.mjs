@@ -17,7 +17,9 @@ const isDraftBuild = (process.env.STORYBLOK_DRAFT || env.STORYBLOK_DRAFT) === 't
 // Imágenes de Storyblok servidas desde el propio dominio (/sbimg → a.storyblok.com, rewrite de Vercel):
 // sin conexión extra a otro origen para la imagen LCP. En Vercel siempre; en local, con SB_IMG_PROXY=true.
 const imgProxy = process.env.VERCEL === '1' || (process.env.SB_IMG_PROXY || env.SB_IMG_PROXY) === 'true';
-const isNoindex = isDraftBuild || (process.env.SITE_NOINDEX || env.SITE_NOINDEX) === 'true';
+const noindexEnv = process.env.SITE_NOINDEX || env.SITE_NOINDEX;
+// SITE_NOINDEX=false explícito permite medir el SEO de un build de borrador (solo en local; nunca en Vercel)
+const isNoindex = noindexEnv === 'false' && !process.env.VERCEL ? false : isDraftBuild || noindexEnv === 'true';
 const enableBridge = isDev || (process.env.STORYBLOK_BRIDGE || env.STORYBLOK_BRIDGE) === 'true';
 
 // https://astro.build/config
