@@ -34,9 +34,10 @@ const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : ''
 </li>
 
 <style>
-  .event { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 4px 20px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
-  .event time { grid-row: span 3; font: 400 clamp(2.2rem, 2vw + 1.4rem, 3rem)/.9 var(--serif); min-width: 96px; }
-  .event time small { display: block; font: 500 .82rem/1.3 var(--sans); color: var(--on-surface-variant); margin-top: 8px; }
+  /* Columna de fecha de ancho fijo (día suelto o rango): títulos y descripciones alineados en todas las filas */
+  .event { --date-col: 6.75rem; display: grid; grid-template-columns: var(--date-col) minmax(0, 1fr); gap: 4px 20px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .event time { grid-row: span 3; width: var(--date-col); font: 400 clamp(2.2rem, 2vw + 1.4rem, 3rem)/.9 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+  .event time small { display: block; font: 500 .82rem/1.3 var(--sans); font-variant-numeric: tabular-nums; color: var(--on-surface-variant); margin-top: 8px; max-width: var(--date-col); }
   .event__title { font: 400 clamp(1.2rem, .4vw + 1.05rem, 1.4rem)/1.25 var(--serif); }
   .event__composer { display: block; margin-top: 4px; font: 400 .95rem/1.3 var(--sans); color: var(--on-surface-variant); }
   .event__meta { display: flex; flex-direction: column; color: var(--on-surface-variant); font-size: .95rem; }
@@ -44,7 +45,7 @@ const withLine = blok.performers ? `${t('agenda.with')} ${blok.performers}` : ''
   .event__link { justify-self: start; font-weight: 500; padding: 6px 0; }
   @media (min-width: 1100px) {
     /* Columna de enlace de ancho fijo: las filas con y sin enlace quedan alineadas */
-    .event { grid-template-columns: 150px 1.6fr 1fr 7.5rem; align-items: center; gap: 4px 32px; }
+    .event { --date-col: 10rem; grid-template-columns: var(--date-col) minmax(0, 1.6fr) minmax(0, 1fr) 7.5rem; align-items: center; gap: 4px 32px; }
     .event__link { justify-self: end; }
     .event time { grid-row: auto; }
   }
