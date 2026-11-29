@@ -38,3 +38,6 @@ docs/diseno/
 
 # Scripts de carga de contenido: llevan datos aún no públicos (fechas sin anunciar) y textos en borrador
 storyblok/migrations/*-content.py
+
+# Informe local del clonado de espacios (IDs, sin secretos)
+storyblok-clone-report.json
