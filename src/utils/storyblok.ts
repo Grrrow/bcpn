@@ -16,6 +16,8 @@ const cache = new Map<string, Promise<any>>();
 /** Pide una historia una sola vez por build (p. ej. la agenda desde la home). */
 export function fetchStoryCached(slug: string, locale: LocaleCode, version: 'draft' | 'published') {
   const key = `${slug}|${locale}|${version}`;
+  // En la preview bajo demanda no se cachea: cada petición debe ver el último borrador
+  if ((import.meta.env as any).PREVIEW_SSR === true) cache.delete(key);
   if (!cache.has(key)) {
     const api = useStoryblokApi();
     cache.set(

@@ -4,6 +4,7 @@ import { storyblok } from '@storyblok/astro';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
+import vercel from '@astrojs/vercel';
 import { storyblokComponents } from './src/storyblok/components.ts';
 
 const env = loadEnv('', process.cwd(), '');
@@ -20,12 +21,17 @@ const imgProxy = process.env.VERCEL === '1' || (process.env.SB_IMG_PROXY || env.
 const noindexEnv = process.env.SITE_NOINDEX || env.SITE_NOINDEX;
 // SITE_NOINDEX=false explícito permite medir el SEO de un build de borrador (solo en local; nunca en Vercel)
 const isNoindex = noindexEnv === 'false' && !process.env.VERCEL ? false : isDraftBuild || noindexEnv === 'true';
-const enableBridge = isDev || (process.env.STORYBLOK_BRIDGE || env.STORYBLOK_BRIDGE) === 'true';
+// Rama preview (Visual Editor): renderizado bajo demanda en Vercel, lee el borrador en cada petición
+// y carga el Storyblok Bridge para editar en vivo. Producción (main) sigue siendo estática.
+const isPreviewSSR = (process.env.PREVIEW_SSR || env.PREVIEW_SSR) === 'true';
+const enableBridge = isDev || isPreviewSSR || (process.env.STORYBLOK_BRIDGE || env.STORYBLOK_BRIDGE) === 'true';
 
 // https://astro.build/config
 export default defineConfig({
   // CSS en línea: sin hojas de estilo que bloqueen el primer pintado
   build: { inlineStylesheets: 'always' },
+  output: isPreviewSSR ? 'server' : 'static',
+  ...(isPreviewSSR ? { adapter: vercel() } : {}),
   site: process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL || 'https://example.com',
   integrations: [
     storyblok({
@@ -33,6 +39,7 @@ export default defineConfig({
       components: storyblokComponents,
       enableFallbackComponent: true,
       bridge: enableBridge,
+      livePreview: isPreviewSSR,
       apiOptions: {
         region: 'eu', // or 'us'
       },
@@ -61,6 +68,7 @@ export default defineConfig({
       'import.meta.env.STORYBLOK_DRAFT': JSON.stringify(isDraftBuild),
       'import.meta.env.SITE_NOINDEX': JSON.stringify(isNoindex),
       'import.meta.env.SB_IMG_PROXY': JSON.stringify(imgProxy),
+      'import.meta.env.PREVIEW_SSR': JSON.stringify(isPreviewSSR),
     },
     plugins: [basicSsl()],
     server: {

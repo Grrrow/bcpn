@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/vercel": "^11.0.22",
     "@storyblok/astro": "^9.0.11",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.13"

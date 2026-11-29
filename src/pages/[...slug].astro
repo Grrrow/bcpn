@@ -62,6 +62,8 @@ export async function getStaticPaths() {
 
 // Extract the path from the slug parameter
 const slug = Astro.params.slug || 'home';
+// En la preview bajo demanda no hay getStaticPaths: las secciones desactivadas dan 404 aquí
+if (/^(?:[a-z]{2}\/)?news(?:\/|$)/.test(slug)) return Astro.rewrite('/404');
 const url = new URL(Astro.request.url);
 const currentLocale = getLocaleFromUrl(url);
 
