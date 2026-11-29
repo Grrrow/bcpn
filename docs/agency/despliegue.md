@@ -73,4 +73,4 @@ Primer proyecto con el patrón completo. El código queda como referencia para e
 - **Límites**:
   - Vercel Hobby permite unos 100 despliegues al día. Solo dispara el hook de `main` lo que se publica (no cada guardado), así que no hay riesgo.
   - En Storyblok no existe un evento de "guardar borrador".
-- **Protección de despliegues de Vercel**: por defecto, las previews piden iniciar sesión en Vercel, y entonces el iframe del editor visual no carga para el artista. Hay que desactivar *Vercel Authentication* para las previews (Settings → Deployment Protection) o usar una alternativa. Es una decisión de Borja.
+- **Protección de despliegues de Vercel**: por defecto, las previews piden iniciar sesión en Vercel, y entonces el iframe del editor visual no carga para el artista. En bcpn, Borja aprobó el 2026-11-29 desactivar *Vercel Authentication* con `vercel project protection disable bcpn --sso`. El resto de protecciones (forks de Git, bypass de automatización) siguen igual. Las previews quedan públicas para quien tenga la URL, pero siempre con `noindex` (X-Robots-Tag, meta y robots.txt con Disallow).
