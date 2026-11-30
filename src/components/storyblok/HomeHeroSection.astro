@@ -40,7 +40,7 @@ const ar = dims ? +(dims.width / dims.height).toFixed(4) : 2 / 3;
   )}
   <div class="hero__text">
     <h1 class="hero__name">
-      <span>{line1}</span>{line2 && <span>{line2}</span>}
+      <span>{line1}</span>{line2 && <>{" "}<span>{line2}</span></>}
     </h1>
     <div class="hero__sub">
       {blok.subtitle && <p class="hero__role">{blok.subtitle}</p>}

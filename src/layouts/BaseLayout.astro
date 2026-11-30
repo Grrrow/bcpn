@@ -18,9 +18,10 @@ export interface Props {
   storyComponent?: string;
   isHome?: boolean;
   preloadImage?: { srcset: string; sizes: string; type: string };
+  pageNodes?: any[];
 }
 
-const { locale, currentPath, seo = {}, globalConfig = {}, alternates = [], jsonLd, isHome = false, preloadImage } = Astro.props;
+const { locale, currentPath, seo = {}, globalConfig = {}, alternates = [], jsonLd, isHome = false, preloadImage, pageNodes = [] } = Astro.props;
 const t = useTranslations(locale);
 
 const identity = globalConfig?.site_identity?.[0] || {};
@@ -38,7 +39,7 @@ const person = generatePersonSchema({
   sameAs,
   identity,
 });
-const structured = jsonLd || graph([generateWebSiteSchema(siteName, locale), person]);
+const structured = jsonLd || graph([generateWebSiteSchema(siteName, locale), person, ...pageNodes]);
 
 // La analítica de Vercel solo se incluye en los builds de Vercel (en local daría 404)
 const withAnalytics = Boolean(process.env.VERCEL);

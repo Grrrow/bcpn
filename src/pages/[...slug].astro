@@ -9,6 +9,8 @@ import { mergeSeo } from '../utils/seo';
 import { getStoryblokVersion } from '../utils/storyblok';
 import { setInterfaceTexts } from '../i18n/ui';
 import { buildPicture, HERO_IMAGE } from '../utils/storyblok-picture';
+import { generatePageNodes } from '../utils/schema';
+import { useTranslations } from '../i18n/ui';
 
 export async function getStaticPaths() {
   /** Secciones que no se publican aunque existan en Storyblok (las noticias, por ahora). */
@@ -158,6 +160,35 @@ const canonicalPath = isHomeAlias ? getLocalizedPath('/', currentLocale) : url.p
 
 const currentPath = url.pathname;
 
+// Datos estructurados de la página: tipo de página, migas y (en Repertorio) la lista de obras
+const content = story.content;
+const pageName = String(content.title || mergedSeo.title || story.name || '').trim();
+const repertoireWorks = content.component === 'works_catalog_page'
+  ? (content.groups || content.catalog || [])
+      .flatMap((g: any) => g.items || [])
+      .filter((it: any) => it.component === 'production_card' && ['opera', 'zarzuela'].includes(it.category))
+      // "Cavalleria rusticana / Pagliacci" con "Mascagni / Leoncavallo" son dos obras, cada una con su autor
+      .flatMap((it: any) => {
+        const names = String(it.work || '').split(' / ');
+        const composers = String(it.composer || '').split(' / ');
+        return names.length > 1 && names.length === composers.length
+          ? names.map((name, i) => ({ name, composer: composers[i] }))
+          : [{ name: it.work, composer: it.composer }];
+      })
+  : [];
+const pageNodes = generatePageNodes({
+  component: content.component,
+  url: buildAbsoluteUrl(canonicalPath),
+  name: pageName,
+  description: mergedSeo.description,
+  locale: currentLocale,
+  homeName: useTranslations(currentLocale)('nav.home'),
+  homeUrl: buildAbsoluteUrl(getLocalizedPath('/', currentLocale)),
+  isHome: story.slug === 'home',
+  dateModified: story.published_at || undefined,
+  works: repertoireWorks,
+});
+
 // Preload de la imagen LCP del hero con el mismo srcset/sizes que la propia imagen
 const heroBlok = (story.content.body || []).find((b: any) => b.component === 'home_hero_section' && b.is_lcp !== false && b.image?.filename);
 const heroPic = heroBlok ? buildPicture(heroBlok.image, { widths: HERO_IMAGE.widths, isLcp: true }) : null;
@@ -176,6 +207,7 @@ const preloadImage = heroPic ? { srcset: heroPic.avifSrcset, sizes: HERO_IMAGE.s
   storyComponent={story.content.component}
   isHome={story.slug === 'home'}
   preloadImage={preloadImage}
+  pageNodes={pageNodes}
 >
   {
     isHomeAlias && (

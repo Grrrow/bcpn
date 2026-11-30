@@ -116,3 +116,57 @@ export function generateEventSchema(item: any, startDate: Date | null, isPast: b
 export function graph(nodes: any[]) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) });
 }
+
+/**
+ * Nodo de la página (WebPage / ProfilePage / CollectionPage / ContactPage) con su BreadcrumbList.
+ * Enlaza la página con el WebSite y con la Person (@id) para que Google entienda que todo el
+ * sitio trata de la artista. En Repertorio añade la lista de obras (ópera y zarzuela) como ItemList.
+ */
+export function generatePageNodes(opts: {
+  component: string;
+  url: string;
+  name: string;
+  description?: string;
+  locale: LocaleCode;
+  homeName: string;
+  homeUrl: string;
+  isHome: boolean;
+  dateModified?: string;
+  works?: { name: string; composer?: string }[];
+}) {
+  const type =
+    opts.isHome || opts.component === 'biography_page' ? 'ProfilePage'
+      : opts.component === 'contact_page' ? 'ContactPage'
+        : ['agenda_page', 'works_catalog_page', 'media_page'].includes(opts.component) ? 'CollectionPage'
+          : 'WebPage';
+  const pageId = `${opts.url}#webpage`;
+  const crumbs = opts.isHome ? null : generateBreadcrumbSchema([
+    { name: opts.homeName, item: opts.homeUrl },
+    { name: opts.name, item: opts.url },
+  ]);
+  const works = (opts.works || []).filter((w) => w.name);
+  const page: any = {
+    '@type': type,
+    '@id': pageId,
+    url: opts.url,
+    name: opts.name,
+    ...(opts.description && { description: opts.description }),
+    inLanguage: opts.locale,
+    isPartOf: { '@id': WEBSITE_ID() },
+    about: { '@id': PERSON_ID() },
+    ...(type === 'ProfilePage' && { mainEntity: { '@id': PERSON_ID() } }),
+    ...(opts.dateModified && { dateModified: opts.dateModified }),
+    ...(crumbs && { breadcrumb: { '@id': `${opts.url}#breadcrumb` } }),
+    ...(works.length && {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: works.map((w, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: { '@type': 'MusicComposition', name: w.name, ...(w.composer && { composer: { '@type': 'Person', name: w.composer } }) },
+        })),
+      },
+    }),
+  };
+  return crumbs ? [page, { ...crumbs, '@id': `${opts.url}#breadcrumb` }] : [page];
+}
