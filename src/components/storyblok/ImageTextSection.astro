@@ -9,7 +9,9 @@ const locale = getLocaleFromUrl(Astro.url);
 const html = blok.text ? renderRichText(blok.text) : '';
 const frame = blok.image_frame || 'none';
 const ratios: Record<string, number> = { portrait: 4 / 5, square: 1, landscape: 16 / 9 };
-const ratio = frame === 'oval' ? 3 / 4 : ratios[blok.image_aspect_ratio || 'portrait'];
+// Marcos: 'oval' (v3), y de prueba (solo rama preview) 'victorian_corners' y 'victorian_oval'
+const isOval = frame === 'oval' || frame === 'victorian_oval';
+const ratio = isOval ? 3 / 4 : frame === 'victorian_corners' ? 4 / 5 : ratios[blok.image_aspect_ratio || 'portrait'];
 const raw = linkHref(blok.cta_link);
 const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
 ---
@@ -20,15 +22,44 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   <div class="wrap itext__grid">
     {blok.image?.filename && (
       <div class="itext__media">
-        <StoryblokImage
-          image={blok.image}
-          alt={blok.image_alt || blok.image?.alt || ''}
-          ratio={ratio}
-          widths={frame === 'oval' ? [360, 540, 720, 900] : [480, 720, 960, 1280]}
-          sizes={frame === 'oval' ? '(min-width: 1100px) 440px, (min-width: 768px) 380px, 76vw' : '(min-width: 1100px) 40vw, calc(100vw - 40px)'}
-          class="itext__img"
-          style="object-position:50% 30%"
-        />
+        <div class="itext__photo">
+          <StoryblokImage
+            image={blok.image}
+            alt={blok.image_alt || blok.image?.alt || ''}
+            ratio={ratio}
+            widths={isOval || frame === 'victorian_corners' ? [360, 540, 720, 900] : [480, 720, 960, 1280]}
+            sizes={isOval || frame === 'victorian_corners' ? '(min-width: 1100px) 440px, (min-width: 768px) 380px, 76vw' : '(min-width: 1100px) 40vw, calc(100vw - 40px)'}
+            class="itext__img"
+            style="object-position:50% 30%"
+          />
+        </div>
+        {frame === 'victorian_corners' && (
+          /* Marco victoriano: filete fino y cuatro cantoneras con volutas (una forma SVG reutilizada y reflejada por CSS) */
+          ['tl', 'tr', 'bl', 'br'].map((c, i) => (
+            <svg class={`vframe vframe__c vframe__c--${c}`} viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+              {i === 0 ? (
+                <symbol id="vf-corner" viewBox="0 0 60 60">
+                  <path d="M6 44V15a9 9 0 0 1 9-9h29" />
+                  <path d="M44 6c6 0 9 3 9 6.5s-3.5 4.5-5.5 2.2M6 44c0 6 3 9 6.5 9s4.5-3.5 2.2-5.5" />
+                  <path d="M15 15c7-2.5 13 .5 15 7M15 15c-2.5 7 .5 13 7 15" class="vframe__thin" />
+                  <path d="M6 .5 11.5 6 6 11.5.5 6z" class="vframe__dot" />
+                </symbol>
+              ) : null}
+              <use href="#vf-corner" />
+            </svg>
+          ))
+        )}
+        {frame === 'victorian_oval' && (
+          /* Marco victoriano ovalado: doble óvalo, perlado, cresta con volutas arriba y lazo abajo */
+          <svg class="vframe vframe--oval" viewBox="0 0 300 400" aria-hidden="true" focusable="false">
+            <ellipse cx="150" cy="200" rx="146" ry="194" />
+            <ellipse cx="150" cy="200" rx="138" ry="186" class="vframe__thin" />
+            <ellipse cx="150" cy="200" rx="142" ry="190" class="vframe__beads" />
+            <path d="M150 2c-8 6-8 14 0 18 8-4 8-12 0-18zM150 14c-14-2-26 4-30 14-3 7 3 12 8 9 4-3 2-8-2-7M150 14c14-2 26 4 30 14 3 7-3 12-8 9-4-3-2-8 2-7" />
+            <path d="M150 386c-10-10-24-12-32-6-6 5-2 12 5 10l27-4 27 4c7 2 11-5 5-10-8-6-22-4-32 6z" />
+            <path d="M4 200c6-8 14-10 18-4-4 6-12 8-18 4zM296 200c-6-8-14-10-18-4 4 6 12 8 18 4z" />
+          </svg>
+        )}
       </div>
     )}
     <div class="itext__body">
@@ -46,6 +77,7 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   .itext--mist { background: var(--surface-container-low); }
   .itext__grid { display: grid; gap: 40px; align-items: center; }
   .itext__media :global(img) { width: 100%; height: auto; object-fit: cover; }
+  .itext__media { position: relative; }
   .itext--frame-oval .itext__media {
     width: min(76vw, 380px); aspect-ratio: 3 / 4; justify-self: center;
     border-radius: 50%; overflow: hidden; background: var(--placeholder);
@@ -55,6 +87,29 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
     box-shadow: 0 0 0 1px var(--background), 0 0 0 14px var(--background), 0 0 0 15px var(--primary);
   }
   .itext--frame-oval .itext__media :global(img) { height: 100%; }
+  /* ---------- Marcos victorianos (prueba en la rama preview) ---------- */
+  .vframe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+    fill: none; stroke: var(--secondary); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .vframe__dot { fill: var(--secondary); stroke: none; }
+  .vframe__thin { stroke-width: .6; stroke: var(--primary); }
+  .vframe__beads { stroke-width: 2.2; stroke-dasharray: .1 7; stroke: var(--primary); }
+  /* Cantoneras: la foto rectangular dentro de un margen de 26 px donde viven el doble filete y las esquinas */
+  .itext--frame-victorian_corners .itext__media { width: min(80vw, 400px); justify-self: center; padding: 22px; }
+  .itext--frame-victorian_corners .itext__media::before {
+    content: ''; position: absolute; inset: 6px; border: 1px solid var(--secondary); pointer-events: none; }
+  .itext--frame-victorian_corners .itext__photo {
+    aspect-ratio: 4 / 5; overflow: hidden; background: var(--placeholder); box-shadow: 0 0 0 1px var(--primary); }
+  .itext--frame-victorian_corners .itext__photo :global(img) { height: 100%; }
+  .vframe__c { inset: auto; width: 60px; height: 60px; }
+  .vframe__c--tl { top: 0; left: 0; }
+  .vframe__c--tr { top: 0; right: 0; transform: scaleX(-1); }
+  .vframe__c--bl { bottom: 0; left: 0; transform: scaleY(-1); }
+  .vframe__c--br { bottom: 0; right: 0; transform: scale(-1); }
+  /* Óvalo ornamentado: la foto ovalada ocupa el 92 % y el marco la rodea */
+  .itext--frame-victorian_oval .itext__media { width: min(80vw, 400px); aspect-ratio: 3 / 4; justify-self: center; }
+  .itext--frame-victorian_oval .itext__photo {
+    position: absolute; inset: 4.5% 4.5%; border-radius: 50%; overflow: hidden; background: var(--placeholder); }
+  .itext--frame-victorian_oval .itext__photo :global(img), .itext--frame-victorian_oval .itext__photo :global(picture) { height: 100%; width: 100%; }
   .itext__title { font: 400 clamp(2.4rem, 4vw + 1rem, 4.8rem)/.98 var(--serif); letter-spacing: -.025em; }
   .itext__lead { margin: 14px 0 22px; }
   .itext__text { max-width: calc(50 * .61em); }
@@ -62,6 +117,7 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   @media (min-width: 1100px) {
     .itext__grid { grid-template-columns: 5fr 7fr; gap: 96px; }
     .itext--frame-oval .itext__media { width: 440px; }
+    .itext--frame-victorian_corners .itext__media, .itext--frame-victorian_oval .itext__media { width: 480px; }
     .itext--img-right .itext__media { order: 2; }
     .itext--img-right .itext__grid { grid-template-columns: 7fr 5fr; }
   }

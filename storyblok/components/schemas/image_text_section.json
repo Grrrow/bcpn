@@ -82,14 +82,24 @@
         "default_value": "none",
         "options": [
           {
-            "name": "Sin marco",
+            "name": "Ninguno",
             "value": "none"
           },
           {
             "name": "Óvalo con doble anillo",
             "value": "oval"
+          },
+          {
+            "name": "Victoriano: rectangular con cantoneras",
+            "value": "victorian_corners"
+          },
+          {
+            "name": "Victoriano: óvalo ornamentado",
+            "value": "victorian_oval"
           }
         ],
+        "description": "Marco decorativo de la foto. \"Ninguno\" la muestra sin marco.",
+        "display_name": "Marco",
         "pos": 9
       },
       "background": {
