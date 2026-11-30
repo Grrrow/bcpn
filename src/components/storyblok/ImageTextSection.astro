@@ -55,8 +55,10 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
             <ellipse cx="150" cy="200" rx="146" ry="194" />
             <ellipse cx="150" cy="200" rx="138" ry="186" class="vframe__thin" />
             <ellipse cx="150" cy="200" rx="142" ry="190" class="vframe__beads" />
-            <path d="M150 2c-8 6-8 14 0 18 8-4 8-12 0-18zM150 14c-14-2-26 4-30 14-3 7 3 12 8 9 4-3 2-8-2-7M150 14c14-2 26 4 30 14 3 7-3 12-8 9-4-3-2-8 2-7" />
-            <path d="M150 386c-10-10-24-12-32-6-6 5-2 12 5 10l27-4 27 4c7 2 11-5 5-10-8-6-22-4-32 6z" />
+            <path d="M110 22c14-16 66-16 80 0-14 14-66 14-80 0z" class="vframe__plate" />
+            <path d="M118 380c12-13 52-13 64 0-12 12-52 12-64 0z" class="vframe__plate" />
+            <path d="M150 9c-5 4-5 9 0 12 5-3 5-8 0-12zM146 25c-8-4-18-4-24 0-4 3 0 7 4 5M154 25c8-4 18-4 24 0 4 3 0 7-4 5" />
+            <path d="M150 380c-6-6-16-7-22-3 4 4 14 5 22 3zM150 380c6-6 16-7 22-3-4 4-14 5-22 3z" /><circle cx="150" cy="380" r="2" class="vframe__dot" />
             <path d="M4 200c6-8 14-10 18-4-4 6-12 8-18 4zM296 200c-6-8-14-10-18-4 4 6 12 8 18 4z" />
           </svg>
         )}
@@ -91,6 +93,8 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   .vframe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
     fill: none; stroke: var(--secondary); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
   .vframe__dot { fill: var(--secondary); stroke: none; }
+  .vframe__plate { fill: var(--background); stroke: var(--primary); stroke-width: .6; }
+  .itext--mist .vframe__plate { fill: var(--surface-container-low); }
   .vframe__thin { stroke-width: .6; stroke: var(--primary); }
   .vframe__beads { stroke-width: 2.2; stroke-dasharray: .1 7; stroke: var(--primary); }
   /* Cantoneras: la foto rectangular dentro de un margen de 26 px donde viven el doble filete y las esquinas */
