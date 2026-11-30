@@ -1,9 +1,47 @@
 ---
-import { storyblokEditable } from '@storyblok/astro';
+import { storyblokEditable, useStoryblokApi } from '@storyblok/astro';
 import StoryblokComponent from '@storyblok/astro/StoryblokComponent.astro';
+import WorksCatalogGroup from './WorksCatalogGroup.astro';
+import { getLocaleFromUrl } from '../../i18n/utils';
+import { defaultLocale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+
 const { blok } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
 // Compatibilidad: versiones antiguas guardaban los grupos en `catalog`
-const groups = blok.groups?.length ? blok.groups : blok.catalog || [];
+const blokGroups = blok.groups?.length ? blok.groups : blok.catalog || [];
+
+type Group = { title: string; anchor_id: string; items: any[]; description?: string; _editable?: string; _uid?: string; component?: string };
+let groups: Group[] = blokGroups;
+
+// "Por categoría": las fichas de todos los grupos (en su orden) se reparten según el datasource
+// "categorias-repertorio" (orden, nombre ES y columna English editables en Storyblok)
+if (blok.group_by === 'category') {
+  let cats: { name: string; value: string; dimension_value?: string | null }[] = [];
+  try {
+    const res: any = await useStoryblokApi().get('cdn/datasource_entries', {
+      datasource: 'categorias-repertorio',
+      per_page: 100,
+      ...(locale !== defaultLocale ? { dimension: locale } : {}),
+    } as any);
+    cats = res.data.datasource_entries || [];
+  } catch {
+    cats = [];
+  }
+  const all = blokGroups.flatMap((g: any) => g.items || []);
+  const known = new Set(cats.map((c) => c.value));
+  groups = cats
+    .map((c) => ({
+      title: (locale !== defaultLocale && c.dimension_value) || c.name,
+      anchor_id: c.value,
+      items: all.filter((it: any) => it.category === c.value),
+    }))
+    .filter((g) => g.items.length > 0);
+  const rest = all.filter((it: any) => !it.category || !known.has(it.category));
+  if (rest.length) groups.push({ title: t('works.uncategorized'), anchor_id: 'otras', items: rest });
+}
+const byCategory = blok.group_by === 'category';
 ---
 <div {...storyblokEditable(blok)} class="page">
   <header class="page-head wrap">
@@ -18,7 +56,9 @@ const groups = blok.groups?.length ? blok.groups : blok.catalog || [];
     )}
   </header>
   {blok.hero_image?.map((b: any) => <StoryblokComponent blok={b} />)}
-  {groups.map((g: any, i: number) => <StoryblokComponent blok={g} index={i} />)}
+  {byCategory
+    ? groups.map((g, i) => <WorksCatalogGroup blok={g} index={i} />)
+    : groups.map((g: any, i: number) => <StoryblokComponent blok={g} index={i} />)}
   {blok.cta?.map((b: any) => <StoryblokComponent blok={b} />)}
 </div>
 

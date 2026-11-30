@@ -91,6 +91,15 @@
         "translatable": true,
         "description": "Texto del enlace, p. ej. \"Ver vídeo\".",
         "pos": 13
+      },
+      "category": {
+        "type": "option",
+        "use_uuid": true,
+        "description": "Sección de Repertorio en la que aparece. Las categorías se crean, renombran y ordenan en Datasources → \"Categorías de repertorio\". Sin categoría, la ficha va al final.",
+        "source": "internal",
+        "datasource_slug": "categorias-repertorio",
+        "display_name": "Categoría",
+        "pos": 14
       }
     }
   }

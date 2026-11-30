@@ -180,6 +180,12 @@
         "translatable": true,
         "description": "Nombre de las migas de pan para lectores de pantalla. Ej.: \"Ruta de navegación\".",
         "pos": 28
+      },
+      "works_uncategorized": {
+        "type": "text",
+        "translatable": true,
+        "description": "Título de la sección de fichas sin categoría en Repertorio, p. ej. \"Otras producciones\".",
+        "pos": 29
       }
     }
   }

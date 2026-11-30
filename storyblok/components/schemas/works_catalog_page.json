@@ -91,6 +91,24 @@
         ],
         "maximum": 1,
         "pos": 8
+      },
+      "group_by": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "groups",
+        "options": [
+          {
+            "name": "Por grupos (los bloques de abajo)",
+            "value": "groups"
+          },
+          {
+            "name": "Por categoría (Ópera, Zarzuela…)",
+            "value": "category"
+          }
+        ],
+        "description": "Cómo se ordenan las producciones en la página.",
+        "display_name": "Agrupar producciones",
+        "pos": 9
       }
     }
   }
