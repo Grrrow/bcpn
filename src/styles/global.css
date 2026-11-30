@@ -123,6 +123,20 @@
   --margin-x: var(--mx);
   --section-stack: var(--stack);
   --container-max: var(--max);
+
+  /* Títulos de sección: siempre claramente por encima del texto (≈2× el párrafo grande) */
+  --fs-section: 400 clamp(2.6rem, 3.4vw + 1.3rem, 4.6rem)/1 var(--serif);
+
+  /* Espacios de foto configurables desde Storyblok (ninguno/pequeño/medio/grande).
+     Verticales: fracciones del ritmo de sección (ya fluido). Laterales: 0 en móvil y crecen con el ancho. */
+  --sp-y-none: 0px;
+  --sp-y-small: calc(var(--stack) * .25);
+  --sp-y-medium: calc(var(--stack) * .5);
+  --sp-y-large: var(--stack);
+  --sp-x-none: 0px;
+  --sp-x-small: clamp(0px, 5vw - 20px, 64px);
+  --sp-x-medium: clamp(0px, 10vw - 40px, 128px);
+  --sp-x-large: clamp(0px, 16vw - 64px, 200px);
 }
 @media (min-width: 768px) {
   :root { --mx: 40px; --stack: 112px; --header-h: 72px; }
@@ -187,7 +201,7 @@ ul[role='list'], ol[role='list'] { list-style: none; }
   letter-spacing: -.03em;
 }
 .h2 {
-  font: 400 clamp(2.2rem, 3.2vw + 1rem, 3.8rem)/1 var(--serif);
+  font: var(--fs-section);
   letter-spacing: -.02em;
 }
 .h3 { font: 400 1.45rem/1.2 var(--serif); }

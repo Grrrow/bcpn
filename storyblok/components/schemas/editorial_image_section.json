@@ -32,29 +32,29 @@
       },
       "image_width": {
         "type": "option",
-        "pos": 4,
         "use_uuid": true,
+        "default_value": "wide",
         "options": [
           {
-            "value": "narrow",
-            "name": "Narrow (Estrecha)"
+            "name": "Pequeño",
+            "value": "narrow"
           },
           {
-            "value": "medium",
-            "name": "Medium (Media)"
+            "name": "Mediano",
+            "value": "medium"
           },
           {
-            "value": "wide",
-            "name": "Wide (Ancha)"
+            "name": "Grande",
+            "value": "wide"
           },
           {
-            "value": "full",
-            "name": "Full Width (Lado a lado)"
+            "name": "Ancho completo (a sangre)",
+            "value": "full"
           }
         ],
-        "default_value": "medium",
-        "translatable": false,
-        "description": "Controla cuánto ancho ocupará la imagen en pantalla grande."
+        "description": "En móvil la foto ocupa siempre todo el ancho.",
+        "display_name": "Tamaño de la foto",
+        "pos": 4
       },
       "image_treatment": {
         "type": "option",
@@ -108,57 +108,131 @@
         "translatable": false,
         "description": "Proporción de recorte forzado. Elige 'Auto' para no recortar."
       },
-      "spacing_top": {
+      "image_align": {
         "type": "option",
-        "pos": 7,
         "use_uuid": true,
+        "default_value": "center",
         "options": [
           {
-            "value": "none",
-            "name": "Ninguno"
+            "name": "Izquierda",
+            "value": "left"
           },
           {
-            "value": "small",
-            "name": "Pequeño"
+            "name": "Centro",
+            "value": "center"
           },
           {
-            "value": "medium",
-            "name": "Medio"
-          },
-          {
-            "value": "large",
-            "name": "Grande"
+            "name": "Derecha",
+            "value": "right"
           }
         ],
-        "default_value": "large",
-        "translatable": false,
-        "description": "Espaciado (aire) por arriba."
+        "description": "Solo se nota con tamaño Pequeño o Mediano.",
+        "display_name": "Alineación",
+        "pos": 8
       },
-      "spacing_bottom": {
+      "image_padding_top": {
         "type": "option",
-        "pos": 8,
         "use_uuid": true,
+        "default_value": "medium",
         "options": [
           {
-            "value": "none",
-            "name": "Ninguno"
+            "name": "Ninguno",
+            "value": "none"
           },
           {
-            "value": "small",
-            "name": "Pequeño"
+            "name": "Pequeño",
+            "value": "small"
           },
           {
-            "value": "medium",
-            "name": "Medio"
+            "name": "Medio",
+            "value": "medium"
           },
           {
-            "value": "large",
-            "name": "Grande"
+            "name": "Grande",
+            "value": "large"
           }
         ],
+        "description": "Espacio por encima del bloque. Se adapta solo al tamaño de pantalla.",
+        "display_name": "Espacio arriba",
+        "pos": 9
+      },
+      "image_padding_bottom": {
+        "type": "option",
+        "use_uuid": true,
         "default_value": "medium",
-        "translatable": false,
-        "description": "Espaciado (aire) por abajo."
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Espacio por debajo del bloque. Se adapta solo al tamaño de pantalla.",
+        "display_name": "Espacio abajo",
+        "pos": 10
+      },
+      "image_padding_left": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Margen extra a la izquierda. En móvil no se aplica: la foto va a todo el ancho.",
+        "display_name": "Espacio a la izquierda",
+        "pos": 11
+      },
+      "image_padding_right": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Margen extra a la derecha. En móvil no se aplica: la foto va a todo el ancho.",
+        "display_name": "Espacio a la derecha",
+        "pos": 12
       }
     }
   }

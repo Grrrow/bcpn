@@ -32,17 +32,19 @@
       "image_position": {
         "type": "option",
         "use_uuid": true,
+        "default_value": "left",
         "options": [
           {
-            "name": "Left",
+            "name": "A la izquierda del texto",
             "value": "left"
           },
           {
-            "name": "Right",
+            "name": "A la derecha del texto",
             "value": "right"
           }
         ],
-        "default_value": "left",
+        "description": "En móvil la foto va siempre encima del texto.",
+        "display_name": "Posición de la foto",
         "pos": 5
       },
       "image_aspect_ratio": {
@@ -129,6 +131,136 @@
         "allow_target_blank": true,
         "email_link_type": true,
         "pos": 12
+      },
+      "image_size": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "medium",
+        "options": [
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Mediano",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          },
+          {
+            "name": "Ancho completo",
+            "value": "full"
+          }
+        ],
+        "description": "Ancho de la foto en escritorio. \"Ancho completo\" la pone encima del texto; si es vertical, se recorta apaisada. En móvil siempre ocupa todo el ancho.",
+        "display_name": "Tamaño de la foto",
+        "pos": 14
+      },
+      "image_padding_top": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "large",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Espacio por encima del bloque. Se adapta solo al tamaño de pantalla.",
+        "display_name": "Espacio arriba",
+        "pos": 15
+      },
+      "image_padding_bottom": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "large",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Espacio por debajo del bloque. Se adapta solo al tamaño de pantalla.",
+        "display_name": "Espacio abajo",
+        "pos": 16
+      },
+      "image_padding_left": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Margen extra a la izquierda. En móvil no se aplica: la foto va a todo el ancho.",
+        "display_name": "Espacio a la izquierda",
+        "pos": 17
+      },
+      "image_padding_right": {
+        "type": "option",
+        "use_uuid": true,
+        "default_value": "none",
+        "options": [
+          {
+            "name": "Ninguno",
+            "value": "none"
+          },
+          {
+            "name": "Pequeño",
+            "value": "small"
+          },
+          {
+            "name": "Medio",
+            "value": "medium"
+          },
+          {
+            "name": "Grande",
+            "value": "large"
+          }
+        ],
+        "description": "Margen extra a la derecha. En móvil no se aplica: la foto va a todo el ancho.",
+        "display_name": "Espacio a la derecha",
+        "pos": 18
       }
     }
   }

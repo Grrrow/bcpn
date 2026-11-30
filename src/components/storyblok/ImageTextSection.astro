@@ -12,12 +12,32 @@ const ratios: Record<string, number> = { portrait: 4 / 5, square: 1, landscape: 
 // Marcos: 'oval' (v3), y de prueba (solo rama preview) 'victorian_corners' y 'victorian_oval'
 const isOval = frame === 'oval' || frame === 'victorian_oval';
 const ratio = isOval ? 3 / 4 : frame === 'victorian_corners' ? 4 / 5 : ratios[blok.image_aspect_ratio || 'portrait'];
+// Ajustes de la foto (Storyblok): tamaño, posición y espacios. Vacíos = aspecto de siempre.
+const size = (['small', 'medium', 'large', 'full'].includes(blok.image_size) ? blok.image_size : 'medium') as 'small' | 'medium' | 'large' | 'full';
+const framed = frame !== 'none';
+// A ancho completo una foto vertical sería enorme: pasa a apaisada (salvo con marco, que manda su forma)
+const finalRatio = size === 'full' && !framed && ratio < 1 ? 16 / 9 : ratio;
+const colVw = { small: 30, medium: 40, large: 48, full: 100 }[size];
+const sizes = framed
+  ? '(min-width: 1100px) 560px, (min-width: 768px) 380px, 76vw'
+  : size === 'full'
+    ? '(min-width: 1320px) 1192px, calc(100vw - 40px)'
+    : `(min-width: 1100px) ${colVw}vw, calc(100vw - 40px)`;
+const widths = framed ? [360, 540, 720, 900] : size === 'full' ? [480, 768, 1080, 1440, 1920, 2400] : [480, 720, 960, 1280];
+const pad = (v: any, d: string) => (['none', 'small', 'medium', 'large'].includes(v) ? v : d);
+const spaceStyle = [
+  `--pt:var(--sp-y-${pad(blok.image_padding_top, 'large')})`,
+  `--pb:var(--sp-y-${pad(blok.image_padding_bottom, 'large')})`,
+  `--pl:var(--sp-x-${pad(blok.image_padding_left, 'none')})`,
+  `--pr:var(--sp-x-${pad(blok.image_padding_right, 'none')})`,
+].join(';');
 const raw = linkHref(blok.cta_link);
 const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
 ---
 <section
   {...storyblokEditable(blok)}
-  class:list={['itext', `itext--img-${blok.image_position || 'left'}`, `itext--frame-${frame}`, { 'itext--mist': blok.background === 'mist' }]}
+  class:list={['itext', `itext--img-${blok.image_position || 'left'}`, `itext--frame-${frame}`, `itext--size-${size}`, { 'itext--mist': blok.background === 'mist' }]}
+  style={spaceStyle}
 >
   <div class="wrap itext__grid">
     {blok.image?.filename && (
@@ -26,9 +46,9 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
           <StoryblokImage
             image={blok.image}
             alt={blok.image_alt || blok.image?.alt || ''}
-            ratio={ratio}
-            widths={isOval || frame === 'victorian_corners' ? [360, 540, 720, 900] : [480, 720, 960, 1280]}
-            sizes={isOval || frame === 'victorian_corners' ? '(min-width: 1100px) 440px, (min-width: 768px) 380px, 76vw' : '(min-width: 1100px) 40vw, calc(100vw - 40px)'}
+            ratio={finalRatio}
+            widths={widths}
+            sizes={sizes}
             class="itext__img"
             style="object-position:50% 30%"
           />
@@ -75,7 +95,9 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
 </section>
 
 <style>
-  .itext { padding: var(--stack) 0; }
+  .itext { padding: var(--pt, var(--stack)) 0 var(--pb, var(--stack)); }
+  /* Espacio lateral: solo crece a partir de tablet (los tokens valen 0 en móvil) */
+  .itext__grid { padding-left: calc(var(--mx) + var(--pl, 0px)); padding-right: calc(var(--mx) + var(--pr, 0px)); }
   .itext--mist { background: var(--surface-container-low); }
   .itext__grid { display: grid; gap: 40px; align-items: center; }
   .itext__media :global(img) { width: 100%; height: auto; object-fit: cover; }
@@ -114,15 +136,24 @@ const ctaHref = raw && !isExternal(raw) ? getLocalizedPath(raw, locale) : raw;
   .itext--frame-victorian_oval .itext__photo {
     position: absolute; inset: 4.5% 4.5%; border-radius: 50%; overflow: hidden; background: var(--placeholder); }
   .itext--frame-victorian_oval .itext__photo :global(img), .itext--frame-victorian_oval .itext__photo :global(picture) { height: 100%; width: 100%; }
-  .itext__title { font: 400 clamp(2.4rem, 4vw + 1rem, 4.8rem)/.98 var(--serif); letter-spacing: -.025em; }
+  .itext__title { font: var(--fs-section); letter-spacing: -.02em; }
+  .itext { --fz: 1; }
+  .itext--size-small { --fz: .82; }
+  .itext--size-large, .itext--size-full { --fz: 1.16; }
   .itext__lead { margin: 14px 0 22px; }
   .itext__text { max-width: calc(50 * .61em); }
   .itext__cta { margin-top: 22px; }
   @media (min-width: 1100px) {
     .itext__grid { grid-template-columns: 5fr 7fr; gap: 96px; }
-    .itext--frame-oval .itext__media { width: 440px; }
-    .itext--frame-victorian_corners .itext__media, .itext--frame-victorian_oval .itext__media { width: 480px; }
+    .itext--size-small .itext__grid { grid-template-columns: 4fr 8fr; }
+    .itext--size-large .itext__grid { grid-template-columns: 6fr 6fr; gap: 80px; }
+    .itext--frame-oval .itext__media { width: calc(440px * var(--fz)); }
+    .itext--frame-victorian_corners .itext__media, .itext--frame-victorian_oval .itext__media { width: calc(480px * var(--fz)); }
     .itext--img-right .itext__media { order: 2; }
     .itext--img-right .itext__grid { grid-template-columns: 7fr 5fr; }
+    .itext--img-right.itext--size-small .itext__grid { grid-template-columns: 8fr 4fr; }
+    /* Ancho completo: foto a todo el ancho del contenido y el texto debajo, a dos columnas */
+    .itext--size-full .itext__grid { grid-template-columns: 1fr; gap: 56px; }
+    .itext--size-full.itext--img-right .itext__media { order: 0; }
   }
 </style>
