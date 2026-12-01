@@ -113,6 +113,20 @@
         "translatable": false,
         "description": "Centros de formación, uno por línea (JSON-LD alumniOf).",
         "pos": 17
+      },
+      "occupations": {
+        "type": "textarea",
+        "translatable": true,
+        "description": "Oficios de la artista, uno por línea (p. ej. \"Pianista acompañante\", \"Maestra repetidora\"). Lo leen Google y los asistentes de IA.",
+        "display_name": "Oficios",
+        "pos": 18
+      },
+      "website_alternate_names": {
+        "type": "textarea",
+        "translatable": false,
+        "description": "Otras formas de llamar a la web, una por línea (p. ej. \"Belén Castillo pianista\"). Google las usa para el nombre del sitio en los resultados.",
+        "display_name": "Nombres alternativos de la web",
+        "pos": 19
       }
     }
   }

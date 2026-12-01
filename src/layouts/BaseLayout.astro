@@ -39,7 +39,10 @@ const person = generatePersonSchema({
   sameAs,
   identity,
 });
-const structured = jsonLd || graph([generateWebSiteSchema(siteName, locale), person, ...pageNodes]);
+// Nombre del sitio para Google: el de la artista, con sus variantes (Global config → Site identity)
+const siteLines = (v?: string) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean);
+const websiteNames = [...siteLines(identity.alternate_names), ...siteLines(identity.website_alternate_names)];
+const structured = jsonLd || graph([generateWebSiteSchema(identity.person_name || siteName, locale, websiteNames), person, ...pageNodes]);
 
 // La analítica de Vercel solo se incluye en los builds de Vercel (en local daría 404)
 const withAnalytics = Boolean(process.env.VERCEL);

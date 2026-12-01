@@ -31,6 +31,8 @@ export function generatePersonSchema(opts: {
   const knowsAbout = lines(id.knows_about);
   const award = lines(id.awards);
   const alumniOf = lines(id.alumni_of).map((name) => ({ '@type': 'CollegeOrUniversity', name }));
+  // Oficios (una línea cada uno): "Pianista acompañante", "Maestra repetidora (correpetidora)"…
+  const hasOccupation = lines(id.occupations).map((name) => ({ '@type': 'Occupation', name }));
   return {
     '@type': 'Person',
     '@id': PERSON_ID(),
@@ -45,16 +47,23 @@ export function generatePersonSchema(opts: {
     ...(knowsAbout.length && { knowsAbout }),
     ...(award.length && { award }),
     ...(alumniOf.length && { alumniOf }),
+    ...(hasOccupation.length && { hasOccupation }),
     ...(opts.sameAs && opts.sameAs.length > 0 && { sameAs: opts.sameAs }),
   };
 }
 
-export function generateWebSiteSchema(name: string, locale: LocaleCode) {
+/**
+ * WebSite. `name` es el nombre que Google muestra como nombre del sitio en los resultados;
+ * `alternateName` le da variantes (sin tilde, con segundo apellido, con la profesión).
+ */
+export function generateWebSiteSchema(name: string, locale: LocaleCode, alternateNames: string[] = []) {
+  const alternateName = [...new Set(alternateNames.map((n) => n.trim()).filter((n) => n && n !== name))];
   return {
     '@type': 'WebSite',
     '@id': WEBSITE_ID(),
     url: buildAbsoluteUrl('/'),
     name,
+    ...(alternateName.length && { alternateName }),
     inLanguage: locale,
     publisher: { '@id': PERSON_ID() },
     about: { '@id': PERSON_ID() },
