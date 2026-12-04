@@ -73,6 +73,13 @@
         "translatable": true,
         "description": "Etiqueta sobre el email, p. ej. \"Email\".",
         "pos": 10
+      },
+      "intro_text": {
+        "type": "richtext",
+        "translatable": true,
+        "description": "Texto bajo el subtítulo: qué encargos acepta y qué conviene contar en el mensaje.",
+        "display_name": "Texto",
+        "pos": 11
       }
     }
   }

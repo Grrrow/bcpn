@@ -58,6 +58,22 @@
         ],
         "description": "Dónde va la frase sobre la foto (en móvil va siempre debajo).",
         "pos": 6
+      },
+      "cta_label": {
+        "type": "text",
+        "translatable": true,
+        "description": "Texto del enlace bajo la frase, p. ej. \"Ver vídeos y fotos\". Vacío = sin enlace.",
+        "display_name": "Texto del enlace",
+        "pos": 7
+      },
+      "cta_link": {
+        "type": "multilink",
+        "translatable": false,
+        "allow_target_blank": true,
+        "email_link_type": true,
+        "description": "Página a la que lleva (p. ej. Multimedia).",
+        "display_name": "Enlace",
+        "pos": 8
       }
     }
   }

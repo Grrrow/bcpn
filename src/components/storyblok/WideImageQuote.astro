@@ -1,11 +1,16 @@
 ---
 import { storyblokEditable } from '@storyblok/astro';
 import StoryblokImage from '../media/StoryblokImage.astro';
+import { getLocaleFromUrl, getLocalizedPath } from '../../i18n/utils';
+import { linkHref, isExternal } from '../../utils/storyblok';
 
 const { blok } = Astro.props;
 const pos = blok.object_position || '50% 50%';
 const posMobile = blok.object_position_mobile || pos;
 const side = blok.caption_position === 'right' ? 'right' : 'left';
+// Enlace opcional bajo la frase (p. ej. "Ver vídeos y fotos" → Multimedia): enlazado interno con texto descriptivo
+const rawCta = linkHref(blok.cta_link);
+const ctaHref = rawCta && !isExternal(rawCta) ? getLocalizedPath(rawCta, getLocaleFromUrl(Astro.url)) : rawCta;
 ---
 <!--
   Banda a sangre. En escritorio la frase va sobre la zona oscura de la foto (izquierda o derecha,
@@ -24,10 +29,11 @@ const side = blok.caption_position === 'right' ? 'right' : 'left';
       />
     )}
   </div>
-  {(blok.quote || blok.credit) && (
+  {(blok.quote || blok.credit || (blok.cta_label && ctaHref)) && (
     <figcaption class="wide__caption">
       {blok.quote && <span class="wide__quote">{blok.quote}</span>}
       {blok.credit && <small>{blok.credit}</small>}
+      {blok.cta_label && ctaHref && <a class="wide__cta" href={ctaHref}>{blok.cta_label}</a>}
     </figcaption>
   )}
 </figure>
@@ -40,6 +46,11 @@ const side = blok.caption_position === 'right' ? 'right' : 'left';
   .wide__caption { padding: 28px var(--mx) 40px; }
   .wide__quote { display: block; font: italic 400 clamp(1.7rem, 3vw + .6rem, 3.4rem)/1.15 var(--serif); max-width: calc(22 * .62em); }
   .wide__caption small { display: block; margin-top: 14px; font: 500 .85rem/1.4 var(--sans); color: var(--inverse-on-surface); }
+  .wide__cta {
+    display: inline-block; margin-top: 18px; padding: 6px 0; font: 600 1rem/1.3 var(--sans);
+    color: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px;
+  }
+  .wide__cta:hover { text-decoration-thickness: 2px; }
 
   @media (min-width: 768px) {
     .wide__frame { aspect-ratio: auto; height: min(88svh, 900px); min-height: 520px; }

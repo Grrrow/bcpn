@@ -190,7 +190,7 @@ const pageNodes = generatePageNodes({
 });
 
 // Preload de la imagen LCP del hero con el mismo srcset/sizes que la propia imagen
-const heroBlok = (story.content.body || []).find((b: any) => b.component === 'home_hero_section' && b.is_lcp !== false && b.image?.filename);
+const heroBlok = (Array.isArray(story.content.body) ? story.content.body : []).find((b: any) => b.component === 'home_hero_section' && b.is_lcp !== false && b.image?.filename);
 const heroPic = heroBlok ? buildPicture(heroBlok.image, { widths: HERO_IMAGE.widths, isLcp: true }) : null;
 const preloadImage = heroPic ? { srcset: heroPic.avifSrcset, sizes: HERO_IMAGE.sizes, type: 'image/avif' } : undefined;
 ---
